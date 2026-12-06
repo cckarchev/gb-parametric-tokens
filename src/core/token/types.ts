@@ -78,6 +78,9 @@ export type IconSpec = {
   scale: number;
   colorGroup?: string;
   overflowBehavior?: IconOverflowBehavior;
+  // Moves a center icon off the disc center, y up. For artwork whose visual
+  // weight sits away from the middle of its bounding box.
+  offsetMm?: Vec2;
 };
 
 // "inlay" is flat: each relief color is its own part filling a pocket cut flush

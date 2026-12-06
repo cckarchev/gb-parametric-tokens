@@ -19,7 +19,16 @@
   "genericTokens": [
     {
       "name": "Log Pile Dodge Used",
+      "iconId": "logs",
       "maxCopies": 3
+    },
+    {
+      "name": "Log Pile Marker",
+      "iconId": "log-pile",
+      "iconScale": 0.9,
+      "iconOffsetMm": [0.4, 2],
+      "diameterMm": 40,
+      "maxCopies": 1
     }
   ],
   "conditions": ["knockedDown"]

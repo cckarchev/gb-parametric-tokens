@@ -19,6 +19,14 @@
   "genericTokens": [
     {
       "name": "Harvest Influence",
+      "iconId": "pumpkin",
+      "maxCopies": 5
+    },
+    {
+      "name": "Harvest Marker",
+      "iconId": "harvest",
+      "iconScale": 0.85,
+      "diameterMm": 30,
       "maxCopies": 5
     }
   ],

@@ -52,9 +52,17 @@ const countEnclosingContours = (
   return depth;
 };
 
-export const normalizeWinding = (contours: Vec2[][]): Vec2[][] =>
-  contours.map((contour, index) => {
-    const nestingDepth = countEnclosingContours(contour, contours, index);
+// Two points or fewer enclose nothing, and manifold can return an empty shape
+// for the whole icon when it meets such a contour.
+const MIN_CONTOUR_POINTS = 3;
+
+export const normalizeWinding = (contours: Vec2[][]): Vec2[][] => {
+  const closedContours = contours.filter(
+    (contour) => contour.length >= MIN_CONTOUR_POINTS,
+  );
+
+  return closedContours.map((contour, index) => {
+    const nestingDepth = countEnclosingContours(contour, closedContours, index);
     const shouldBeCounterClockwise = nestingDepth % 2 === 0;
     const isCounterClockwise = signedArea(contour) > 0;
 
@@ -64,3 +72,4 @@ export const normalizeWinding = (contours: Vec2[][]): Vec2[][] =>
 
     return [...contour].reverse();
   });
+};

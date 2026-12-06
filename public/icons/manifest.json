@@ -404,5 +404,131 @@
     "aspect": 0.9998125468632841,
     "needsUnion": false,
     "overflowsEmBox": true
+  },
+  {
+    "id": "beer-token",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -5.000002999999991,
+      "minY": -10.000001000000015,
+      "maxX": 79.973137,
+      "maxY": 84.00777199999999
+    },
+    "aspect": 0.9038948300583611,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "logs",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -5.6,
+      "minY": -10.599,
+      "maxX": 82.936,
+      "maxY": 64.663
+    },
+    "aspect": 1.1763705455608409,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "harvest",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -5.3,
+      "minY": -10.3,
+      "maxX": 82.169,
+      "maxY": 77.157
+    },
+    "aspect": 1.0001372102861978,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "spider-nest",
+    "kind": "generic",
+    "pathCount": 4,
+    "bbox": {
+      "minX": -4.997,
+      "minY": -9.997,
+      "maxX": 63.734,
+      "maxY": 86.877
+    },
+    "aspect": 0.7094886140760163,
+    "needsUnion": true,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "trap",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": 1.546,
+      "minY": 41.161,
+      "maxX": 98.438,
+      "maxY": 98.183
+    },
+    "aspect": 1.6991740175017096,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "pumpkin",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": 50.53,
+      "minY": 28.33,
+      "maxX": 461.49,
+      "maxY": 483.68
+    },
+    "aspect": 0.9025145492478314,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "wool-ball",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -5.699,
+      "minY": -10.697,
+      "maxX": 57.554,
+      "maxY": 52.023
+    },
+    "aspect": 1.008498086734694,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "raw-wool",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -2.98,
+      "minY": -2.95,
+      "maxX": 507.03,
+      "maxY": 507
+    },
+    "aspect": 1.0001176585939797,
+    "needsUnion": false,
+    "overflowsEmBox": true
+  },
+  {
+    "id": "log-pile",
+    "kind": "generic",
+    "pathCount": 1,
+    "bbox": {
+      "minX": -10.423,
+      "minY": -60.825,
+      "maxX": 70.584,
+      "maxY": 11.303
+    },
+    "aspect": 1.1231005989352263,
+    "needsUnion": false,
+    "overflowsEmBox": true
   }
 ]

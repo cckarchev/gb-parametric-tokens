@@ -44,6 +44,7 @@ Requires Node 26.14 or later (`.node-version`).
 | `npm run deploy`     | `verify`, then deploy with Wrangler (manual deploy) |
 | `npm run check`      | Biome lint and format check                         |
 | `npm run check:fix`  | Biome lint and format with autofix                  |
+| `npm run clean:svg`  | Optimize every SVG in `public/` with SVGO           |
 | `npm run typecheck`  | Type check without emitting                         |
 | `npm test`           | Run the unit tests (Vitest)                         |
 | `npm run test:watch` | Run the unit tests in watch mode                    |

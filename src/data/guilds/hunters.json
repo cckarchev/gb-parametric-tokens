@@ -16,6 +16,13 @@
     "Zarola"
   ],
   "guests": ["Mataagi", "Minerva"],
-  "genericTokens": [],
+  "genericTokens": [
+    {
+      "name": "Trap Marker",
+      "iconId": "trap",
+      "diameterMm": 30,
+      "maxCopies": 5
+    }
+  ],
   "conditions": ["knockedDown", "snared", "bleed", "poison"]
 }

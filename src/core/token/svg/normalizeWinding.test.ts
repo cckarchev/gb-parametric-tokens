@@ -27,6 +27,15 @@ describe("signedArea", () => {
 });
 
 describe("normalizeWinding", () => {
+  it("drops contours with too few points to enclose an area, which make manifold return an empty shape", () => {
+    const speck: Vec2[] = [
+      [0, 0],
+      [1, 1],
+    ];
+
+    expect(normalizeWinding([speck, ccwSquare])).toEqual([ccwSquare]);
+  });
+
   it("leaves a single CCW outer contour untouched", () => {
     expect(normalizeWinding([[...ccwSquare]])).toEqual([[...ccwSquare]]);
   });

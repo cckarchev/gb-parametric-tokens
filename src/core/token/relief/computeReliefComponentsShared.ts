@@ -114,6 +114,8 @@ export const buildIconComponent = async (
   };
 };
 
+const DISC_CENTER: Vec2 = [0, 0];
+
 // The center icons of a disc, for both the flat and ring layouts.
 export const buildCenterIconComponents = (
   icons: IconSpec[],
@@ -129,7 +131,7 @@ export const buildCenterIconComponents = (
       buildIconComponent(
         icon,
         targetDiameterMm,
-        [0, 0],
+        icon.offsetMm ?? DISC_CENTER,
         printProfile,
         loadIconSource,
         warnings,
