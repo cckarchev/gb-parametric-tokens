@@ -7,7 +7,7 @@ import { ConditionsSection } from "./sections/ConditionsSection";
 import { DiscTokensSection } from "./sections/DiscTokensSection";
 import { GeneralSection } from "./sections/general-section/GeneralSection";
 import { MomentumSection } from "./sections/MomentumSection";
-import { RingBadgeSection } from "./sections/RingBadgeSection";
+import { RingBadgeSection } from "./sections/ring-badge-section/RingBadgeSection";
 
 type AdvancedSettingsPanelProps = {
   sharedConfig: SharedConfig;

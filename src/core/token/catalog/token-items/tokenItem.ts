@@ -98,6 +98,15 @@ export type RingBadgeTuning = {
   fontId: string;
 };
 
+export type GoalInfluenceTuning = {
+  // Either can be blank, which leaves that line out.
+  topText: string;
+  bottomText: string;
+  // Replaces the ring badge's crest scale when both texts are blank: with
+  // nothing to stay clear of, the crest can take the whole disc.
+  noTextCrestScale: number;
+};
+
 export type MomentumTuning = {
   textSizeMm: number;
   fontId: string;
@@ -138,6 +147,7 @@ export type TokenTuning = {
   discToken: DiscTokenTuning;
   characterToken: CharacterTokenTuning;
   ringBadge: RingBadgeTuning;
+  goalInfluence: GoalInfluenceTuning;
   momentum: MomentumTuning;
   condition: ConditionTuning;
   aoe: AoeTuning;

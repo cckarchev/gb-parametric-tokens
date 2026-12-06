@@ -45,6 +45,11 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
     crestScale: 0.65,
     fontId: DEFAULT_BODY_FONT_ID,
   },
+  goalInfluence: {
+    topText: "Goal",
+    bottomText: "Influence",
+    noTextCrestScale: 0.85,
+  },
   // Two fixed letters never need fitting, so they can wear a rounder, wider
   // face than the condensed one the rest of the text needs.
   momentum: {

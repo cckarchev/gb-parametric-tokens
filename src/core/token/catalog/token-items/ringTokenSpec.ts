@@ -1,3 +1,4 @@
+import { BOTTOM_CENTER_ANGLE_DEG } from "../../geometry/angleConventions";
 import { TEXT_COLOR_GROUP_ID } from "../../mesh/colorGroups";
 import type { LineSpec, TokenSpec } from "../../types";
 import { computeRingTextRadii } from "./ringTextRadii";
@@ -7,7 +8,7 @@ import { buildIconSpec, sharedTokenFields } from "./tokenSpecParts";
 // The round badge with a centered crest and two curved lines, as on Goal
 // Influence and any effect with the "ring" layout.
 export const buildRingTokenSpec = (
-  topText: string,
+  topText: string | undefined,
   bottomText: string | undefined,
   guildIconId: string,
   guildIconScale: number,
@@ -23,25 +24,27 @@ export const buildRingTokenSpec = (
     fontId,
   );
 
-  const topLine: LineSpec = {
-    text: topText,
-    sizeMm: textSizeMm,
-    radiusMm: radii.topMm,
-    colorGroup: TEXT_COLOR_GROUP_ID,
-  };
+  const lines: LineSpec[] = [];
 
-  const lines =
-    bottomText === undefined
-      ? [topLine]
-      : [
-          topLine,
-          {
-            text: bottomText,
-            sizeMm: textSizeMm,
-            radiusMm: radii.bottomMm,
-            colorGroup: TEXT_COLOR_GROUP_ID,
-          },
-        ];
+  if (topText !== undefined) {
+    lines.push({
+      text: topText,
+      sizeMm: textSizeMm,
+      radiusMm: radii.topMm,
+      colorGroup: TEXT_COLOR_GROUP_ID,
+    });
+  }
+
+  if (bottomText !== undefined) {
+    lines.push({
+      text: bottomText,
+      sizeMm: textSizeMm,
+      radiusMm: radii.bottomMm,
+      // Explicit, so it stays at the bottom when there is no top line.
+      centerAngleDeg: BOTTOM_CENTER_ANGLE_DEG,
+      colorGroup: TEXT_COLOR_GROUP_ID,
+    });
+  }
 
   return {
     version: 1,

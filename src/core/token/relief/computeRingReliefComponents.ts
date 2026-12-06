@@ -1,6 +1,10 @@
 import type { Font } from "opentype.js";
 
-import { DEGREES_PER_RADIAN } from "../geometry/angleConventions";
+import {
+  BOTTOM_CENTER_ANGLE_DEG,
+  CENTER_ANGLE_DEG,
+  DEGREES_PER_RADIAN,
+} from "../geometry/angleConventions";
 import {
   rotateContours,
   translateContours,
@@ -22,12 +26,7 @@ import {
 // the ribbon arc) and bottom (inward-reading, so it stays upright for a viewer
 // who never rotates the token, see arcPlacement.ts's ArcOrientation doc
 // comment).
-const RING_TOP_CENTER_ANGLE_DEG = 90;
-const RING_BOTTOM_CENTER_ANGLE_DEG = 270;
-const DEFAULT_CENTER_ANGLES_DEG = [
-  RING_TOP_CENTER_ANGLE_DEG,
-  RING_BOTTOM_CENTER_ANGLE_DEG,
-];
+const DEFAULT_CENTER_ANGLES_DEG = [CENTER_ANGLE_DEG, BOTTOM_CENTER_ANGLE_DEG];
 
 const resolveCenterAngleDeg = (line: LineSpec, index: number): number => {
   const centerAngleDeg =
