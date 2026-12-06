@@ -14,7 +14,6 @@ export default defineConfig({
       drafts: { customMedia: true },
     },
   },
-  build: { cssMinify: "lightningcss" },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],

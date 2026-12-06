@@ -1,11 +1,11 @@
 /// <reference types="node" />
 import { globSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const TOKENS_PATH = "src/styles/tokens.css";
-const SHARED_TOKENS_PATH = createRequire(import.meta.url).resolve(
-  "@cckarchev/shared/tokens.css",
+const SHARED_TOKENS_PATH = fileURLToPath(
+  import.meta.resolve("@cckarchev/shared/tokens.css"),
 );
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 const MEDIA_PRELUDE = /@media[^{]+/g;
