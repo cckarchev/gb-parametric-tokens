@@ -1,5 +1,5 @@
 [
-  { "id": "bleed", "name": "Bleed", "iconId": "bleeding" },
+  { "id": "bleed", "name": "Bleed", "iconId": "bleeding", "iconScale": 1.15 },
   { "id": "burning", "name": "Burning", "iconId": "burning" },
   {
     "id": "disease",
@@ -8,6 +8,6 @@
     "guilds": ["ratcatchers"]
   },
   { "id": "knockedDown", "name": "Knocked Down", "iconId": "knock-down" },
-  { "id": "poison", "name": "Poison", "iconId": "poison" },
+  { "id": "poison", "name": "Poison", "iconId": "poison", "iconScale": 1.1 },
   { "id": "snared", "name": "Snared", "iconId": "snared", "iconScale": 1.2 }
 ]
