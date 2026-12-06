@@ -32,7 +32,7 @@ Live at [gb-tokens.cckarchev.ar](https://gb-tokens.cckarchev.ar).
 
 ## Commands
 
-Requires Node 24.21 or later (`.node-version`).
+Requires Node 26.14 or later (`.node-version`).
 
 | Command              | What it does                                        |
 | :------------------- | :-------------------------------------------------- |
