@@ -51,6 +51,7 @@ export const useExport = (
           requestId,
           items: tokenItems,
           colorGroups: sharedConfig.colorGroups,
+          tiltForSupports: sharedConfig.tiltForSupports,
         };
 
         workerRef.current?.postMessage(request);

@@ -97,5 +97,6 @@ export const DEFAULT_SHARED_CONFIG: SharedConfig = {
   balanceTwoLineSizes: false,
   iconOverflowBehavior: "grow",
   aoeTemplateVariant: "ring",
+  tiltForSupports: false,
   ...DEFAULT_TOKEN_TUNING,
 };

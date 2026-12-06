@@ -141,4 +141,6 @@ export type PrintProfile = {
   minFeatureGapMm: number;
   bezierToleranceMm: number;
   defaultRelief: ReliefStyle;
+  // Whether a token can print tilted on supports instead of flat on the plate.
+  canTiltForSupports: boolean;
 };

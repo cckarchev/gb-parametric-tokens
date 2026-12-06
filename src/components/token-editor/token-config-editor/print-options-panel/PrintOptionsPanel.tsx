@@ -2,6 +2,7 @@ import { CheckboxField } from "@/components/primitives/checkbox-field/CheckboxFi
 import { Panel } from "@/components/primitives/panel/Panel";
 import { SelectField } from "@/components/primitives/select-field/SelectField";
 import type { SharedConfig } from "@/core/token/catalog/token-items/tokenItem";
+import { PRINT_PROFILES } from "@/core/token/printProfiles";
 
 import { GuildColorsEditor } from "./guild-colors-editor/GuildColorsEditor";
 import { ICON_OVERFLOW_BEHAVIOR_OPTIONS } from "./iconOverflowBehaviorOptions";
@@ -62,6 +63,17 @@ export const PrintOptionsPanel = ({
         options={ICON_OVERFLOW_BEHAVIOR_OPTIONS}
         onChange={(iconOverflowBehavior) =>
           onChange({ ...sharedConfig, iconOverflowBehavior })
+        }
+      />
+
+      <CheckboxField
+        label="Tilt for resin supports"
+        checked={sharedConfig.tiltForSupports}
+        disabled={
+          !PRINT_PROFILES[sharedConfig.printProfileId].canTiltForSupports
+        }
+        onChange={(tiltForSupports) =>
+          onChange({ ...sharedConfig, tiltForSupports })
         }
       />
 

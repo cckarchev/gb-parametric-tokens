@@ -15,7 +15,7 @@ Live at [gb-tokens.cckarchev.ar](https://gb-tokens.cckarchev.ar).
 - **Relief styles**: raised, engraved, or flat inlay (each color its own part, for multicolor printing).
 - **Print profiles**: resin (SLA/DLP), FDM 0.4mm and FDM 0.25mm, each with its own minimum stroke, relief height and feature gap.
 - **Layout checks**: non-blocking warnings for text or icons that overflow, strokes too thin to print, and broken footprints.
-- **Export**: one `.3mf` per guild, each token copy its own named object laid out on the plate like the preview. Settings save and load as `token-settings.json`.
+- **Export**: one `.3mf` per guild, each token copy its own named object laid out on the plate, flat or (for resin) already tilted for supports. Settings save and load as `token-settings.json`.
 
 ## Stack
 

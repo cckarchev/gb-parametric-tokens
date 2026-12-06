@@ -178,6 +178,9 @@ export type SharedConfig = TokenTuning & {
   // Applied to every guild icon (see IconOverflowBehavior in types.ts).
   iconOverflowBehavior: IconOverflowBehavior;
   aoeTemplateVariant: AoeTemplateVariant;
+  // Export only, and only for a print profile that can (see
+  // PrintProfile.canTiltForSupports).
+  tiltForSupports: boolean;
 };
 
 export const characterTokenId = (
