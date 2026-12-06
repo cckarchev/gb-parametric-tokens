@@ -81,6 +81,9 @@ export type IconSpec = {
   // Moves a center icon off the disc center, y up. For artwork whose visual
   // weight sits away from the middle of its bounding box.
   offsetMm?: Vec2;
+  // The circle the icon must stay inside, when that is smaller than its stud or
+  // disc (a marker's ring). Omitted means the stud or disc itself.
+  limitDiameterMm?: number;
 };
 
 // "inlay" is flat: each relief color is its own part filling a pocket cut flush

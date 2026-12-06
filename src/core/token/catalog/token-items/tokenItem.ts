@@ -107,12 +107,20 @@ export type GoalInfluenceTuning = {
   noTextCrestScale: number;
 };
 
-export type MomentumTuning = {
-  textSizeMm: number;
-  fontId: string;
+export type RimRingTuning = {
   // From the rim to the ring decoration's outer edge.
   ringInsetMm: number;
   ringWidthMm: number;
+};
+
+export type MomentumTuning = RimRingTuning & {
+  textSizeMm: number;
+  fontId: string;
+};
+
+// The pitch markers: generic tokens whose diameter the rules fix.
+export type MarkerTuning = RimRingTuning & {
+  ringEnabled: boolean;
 };
 
 export type ConditionTuning = {
@@ -149,6 +157,7 @@ export type TokenTuning = {
   ringBadge: RingBadgeTuning;
   goalInfluence: GoalInfluenceTuning;
   momentum: MomentumTuning;
+  marker: MarkerTuning;
   condition: ConditionTuning;
   aoe: AoeTuning;
 };

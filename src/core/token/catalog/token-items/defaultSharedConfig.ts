@@ -58,6 +58,8 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
     ringInsetMm: 0.8,
     ringWidthMm: 0.6,
   },
+  // A little heavier than Momentum's ring, on discs twice its size.
+  marker: { ringEnabled: true, ringInsetMm: 1, ringWidthMm: 0.8 },
   condition: { iconScale: 0.72 },
   aoe: {
     bandWidthMm: 6,

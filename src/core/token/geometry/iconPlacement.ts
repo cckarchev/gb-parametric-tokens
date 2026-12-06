@@ -8,6 +8,11 @@ type IconPlacementOptions = {
   // Shrinks an icon that would reach past the circle until it fits (behavior
   // "shrink"). `overflowsCircle` is reported either way.
   constrainToCircle: boolean;
+  // See IconSpec. The circle defaults to targetDiameterMm's.
+  limitDiameterMm?: number;
+  // Where the caller will move the icon afterwards. Not applied here, only
+  // counted when checking the circle.
+  offsetMm?: Vec2;
 };
 
 type PlaceIconResult = {
@@ -21,6 +26,31 @@ type PlaceIconResult = {
 // inscribed circle (the box fit and the circle fit agree) isn't flagged as
 // overflowing from float noise alone.
 const OVERFLOW_EPSILON = 1e-9;
+
+const NO_OFFSET: Vec2 = [0, 0];
+
+// The largest scale that keeps a point, given from the icon's center, inside a
+// circle the icon sits offsetMm away from: the positive root of
+// |scale * point + offset| = radius.
+const computeCircleFitScale = (
+  point: Vec2,
+  offsetMm: Vec2,
+  radiusMm: number,
+): number => {
+  const pointLengthSquared = point[0] ** 2 + point[1] ** 2;
+
+  if (pointLengthSquared === 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const offsetLengthSquared = offsetMm[0] ** 2 + offsetMm[1] ** 2;
+  const projection = point[0] * offsetMm[0] + point[1] * offsetMm[1];
+  const discriminant =
+    projection ** 2 +
+    pointLengthSquared * (radiusMm ** 2 - offsetLengthSquared);
+
+  return (Math.sqrt(discriminant) - projection) / pointLengthSquared;
+};
 
 export const placeIcon = (
   contours: Vec2[][],
@@ -40,14 +70,21 @@ export const placeIcon = (
   const boxFitScaleFactor =
     (options.targetDiameterMm * options.scale) / largestDimension;
 
-  const circumradius = Math.max(
-    ...flipped.flatMap((contour) =>
-      contour.map(([x, y]) => Math.hypot(x - center[0], y - center[1])),
-    ),
-  );
+  const { limitDiameterMm = options.targetDiameterMm, offsetMm = NO_OFFSET } =
+    options;
   // Not multiplied by options.scale: the limit is the physical circle, whatever
   // size the icon was asked to be.
-  const circleFitScaleFactor = options.targetDiameterMm / (2 * circumradius);
+  const circleFitScaleFactor = Math.min(
+    ...flipped.flatMap((contour) =>
+      contour.map(([x, y]) =>
+        computeCircleFitScale(
+          [x - center[0], y - center[1]],
+          offsetMm,
+          limitDiameterMm / 2,
+        ),
+      ),
+    ),
+  );
 
   const overflowsCircle =
     circleFitScaleFactor < boxFitScaleFactor - OVERFLOW_EPSILON;

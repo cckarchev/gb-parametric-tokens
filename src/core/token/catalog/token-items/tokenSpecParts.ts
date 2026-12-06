@@ -1,6 +1,11 @@
 import { TEXT_COLOR_GROUP_ID } from "../../mesh/colorGroups";
-import type { FitPolicy, IconSpec, TokenSpec } from "../../types";
-import type { SharedConfig } from "./tokenItem";
+import type {
+  DiscShapeSpec,
+  FitPolicy,
+  IconSpec,
+  TokenSpec,
+} from "../../types";
+import type { RimRingTuning, SharedConfig } from "./tokenItem";
 
 // Every icon a guild token wears is built here, so iconOverflowBehavior is
 // applied in one place.
@@ -18,6 +23,23 @@ export const buildIconSpec = (
     ? {}
     : { overflowBehavior: sharedConfig.iconOverflowBehavior }),
 });
+
+// A thin border ring whose outer edge sits ringInsetMm in from the rim. The
+// ring decoration's radiusMm is its centerline, hence the half width.
+export const buildRimRingDecoration = (
+  discShape: DiscShapeSpec,
+  tuning: RimRingTuning,
+) => {
+  const discRadiusMm = discShape.diameterMm / 2;
+  const radiusMm = discRadiusMm - tuning.ringInsetMm - tuning.ringWidthMm / 2;
+
+  return {
+    type: "ring" as const,
+    radiusMm,
+    widthMm: tuning.ringWidthMm,
+    colorGroup: TEXT_COLOR_GROUP_ID,
+  };
+};
 
 // The style and printing fields every token spec takes from the shared config.
 //

@@ -135,3 +135,42 @@ describe("placeIcon overflow", () => {
     expect(overflowsCircle).toBe(false);
   });
 });
+
+describe("placeIcon limit circle", () => {
+  const limitDiameterMm = 20;
+  const offsetMm: Vec2 = [1, 2];
+
+  const farthestFromDiscCenter = (contours: Vec2[][], offset: Vec2): number =>
+    Math.max(
+      ...contours
+        .flat()
+        .map(([x, y]) => Math.hypot(x + offset[0], y + offset[1])),
+    );
+
+  it("shrinks to the limit circle instead of the disc when one is given", () => {
+    const { contours } = placeIcon(SOLID_SQUARE, {
+      targetDiameterMm: 30,
+      scale: 1,
+      constrainToCircle: true,
+      limitDiameterMm,
+    });
+
+    expect(farthestFromDiscCenter(contours, [0, 0])).toBeCloseTo(
+      limitDiameterMm / 2,
+    );
+  });
+
+  it("measures the limit where the icon's offset will leave it", () => {
+    const { contours } = placeIcon(SOLID_SQUARE, {
+      targetDiameterMm: 30,
+      scale: 1,
+      constrainToCircle: true,
+      limitDiameterMm,
+      offsetMm,
+    });
+
+    expect(farthestFromDiscCenter(contours, offsetMm)).toBeCloseTo(
+      limitDiameterMm / 2,
+    );
+  });
+});

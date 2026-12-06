@@ -1,7 +1,7 @@
 import { TEXT_COLOR_GROUP_ID } from "../../mesh/colorGroups";
-import type { DiscShapeSpec, FitPolicy, TokenSpec } from "../../types";
-import type { MomentumTuning, SharedConfig } from "./tokenItem";
-import { sharedTokenFields } from "./tokenSpecParts";
+import type { FitPolicy, TokenSpec } from "../../types";
+import type { SharedConfig } from "./tokenItem";
+import { buildRimRingDecoration, sharedTokenFields } from "./tokenSpecParts";
 
 // "MP" (Momentum Points) is the text printed on the Momentum token itself, not
 // a separate token kind: there is no "MP token" in the catalog, only this one.
@@ -14,23 +14,6 @@ const MOMENTUM_FIT_POLICY: FitPolicy = {
   maxTracking: 0,
   minScale: 1,
   allowTwoLines: false,
-};
-
-// A thin border ring whose outer edge sits ringInsetMm in from the rim. The
-// ring decoration's radiusMm is its centerline, hence the half width.
-const buildRingDecoration = (
-  discShape: DiscShapeSpec,
-  tuning: MomentumTuning,
-) => {
-  const discRadiusMm = discShape.diameterMm / 2;
-  const radiusMm = discRadiusMm - tuning.ringInsetMm - tuning.ringWidthMm / 2;
-
-  return {
-    type: "ring" as const,
-    radiusMm,
-    widthMm: tuning.ringWidthMm,
-    colorGroup: TEXT_COLOR_GROUP_ID,
-  };
 };
 
 // Fixed text "MP" (Momentum Points) plus a thin border ring, no icon: a
@@ -51,7 +34,7 @@ export const buildMomentumTokenSpec = (
   ],
   icons: [],
   decorations: [
-    buildRingDecoration(sharedConfig.discShape, sharedConfig.momentum),
+    buildRimRingDecoration(sharedConfig.discShape, sharedConfig.momentum),
   ],
   ...sharedTokenFields(sharedConfig, MOMENTUM_FIT_POLICY),
   fontId: sharedConfig.momentum.fontId,

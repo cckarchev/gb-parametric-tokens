@@ -134,6 +134,11 @@ const RESET_CASES: ResetCase[] = [
     restored: { momentum: DEFAULT_SHARED_CONFIG.momentum },
   },
   {
+    title: "Pitch markers",
+    edited: { marker: { ringEnabled: false, ringInsetMm: 3, ringWidthMm: 2 } },
+    restored: { marker: DEFAULT_SHARED_CONFIG.marker },
+  },
+  {
     title: "Conditions",
     edited: { condition: { iconScale: 0.3 } },
     restored: { condition: DEFAULT_SHARED_CONFIG.condition },

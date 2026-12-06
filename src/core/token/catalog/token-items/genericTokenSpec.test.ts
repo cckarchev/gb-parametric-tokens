@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Vec2 } from "../../types";
+import type { CatalogGenericToken } from "../catalogTypes";
 import { DEFAULT_SHARED_CONFIG } from "./defaultSharedConfig";
 import { buildGenericTokenSpec } from "./genericTokenSpec";
 import type { SharedConfig } from "./tokenItem";
@@ -68,5 +69,49 @@ describe("buildGenericTokenSpec", () => {
     );
 
     expect(spec.icons[0].offsetMm).toEqual(iconOffsetMm);
+  });
+});
+
+describe("buildGenericTokenSpec marker ring", () => {
+  const ring = { ringEnabled: true, ringInsetMm: 1, ringWidthMm: 2 };
+  const marker = { name: "Trap Marker", diameterMm: MARKER_DIAMETER_MM };
+
+  const buildWithRing = (generic: CatalogGenericToken, ringEnabled: boolean) =>
+    buildGenericTokenSpec(generic, GUILD_ICON_ID, GUILD_ICON_SCALE, {
+      ...config,
+      marker: { ...ring, ringEnabled },
+    });
+
+  it("is on by default", () => {
+    expect(DEFAULT_SHARED_CONFIG.marker.ringEnabled).toBe(true);
+  });
+
+  it("draws the ring in from the marker's rim and keeps the icon inside it", () => {
+    const spec = buildWithRing(marker, true);
+    const centerlineRadiusMm = 13;
+    const ringInnerDiameterMm = 24;
+
+    expect(spec.decorations).toEqual([
+      {
+        type: "ring",
+        radiusMm: centerlineRadiusMm,
+        widthMm: ring.ringWidthMm,
+        colorGroup: "text",
+      },
+    ]);
+    expect(spec.icons[0].limitDiameterMm).toBeLessThan(ringInnerDiameterMm);
+  });
+
+  it("leaves the marker plain when the ring is off", () => {
+    const spec = buildWithRing(marker, false);
+
+    expect(spec.decorations).toEqual([]);
+    expect(spec.icons[0].limitDiameterMm).toBeUndefined();
+  });
+
+  it("never rings a token that isn't a marker", () => {
+    const spec = buildWithRing({ name: "Beer Token" }, true);
+
+    expect(spec.decorations).toEqual([]);
   });
 });
