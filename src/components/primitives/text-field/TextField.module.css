@@ -1,0 +1,11 @@
+.field {
+  composes: field from "../../../styles/field.module.css";
+}
+
+.label {
+  composes: label from "../../../styles/field.module.css";
+}
+
+.input {
+  composes: input from "../../../styles/field.module.css";
+}

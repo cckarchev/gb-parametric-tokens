@@ -74,6 +74,8 @@ export const buildIconComponent = async (
     targetDiameterMm,
     scale: icon.scale,
     constrainToCircle: overflowBehavior === "shrink",
+    limitDiameterMm: icon.limitDiameterMm,
+    offsetMm: icon.offsetMm,
   });
 
   // placeIcon flips Y, and a y-flip reverses contour winding (see
@@ -114,6 +116,8 @@ export const buildIconComponent = async (
   };
 };
 
+const DISC_CENTER: Vec2 = [0, 0];
+
 // The center icons of a disc, for both the flat and ring layouts.
 export const buildCenterIconComponents = (
   icons: IconSpec[],
@@ -129,7 +133,7 @@ export const buildCenterIconComponents = (
       buildIconComponent(
         icon,
         targetDiameterMm,
-        [0, 0],
+        icon.offsetMm ?? DISC_CENTER,
         printProfile,
         loadIconSource,
         warnings,

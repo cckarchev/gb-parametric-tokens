@@ -15,6 +15,13 @@
     "vVelocity"
   ],
   "guests": ["Compound", "Fuse", "Spade"],
-  "genericTokens": [],
+  "genericTokens": [
+    {
+      "name": "Nest Marker",
+      "iconId": "spider-nest",
+      "diameterMm": 30,
+      "maxCopies": 3
+    }
+  ],
   "conditions": ["knockedDown"]
 }

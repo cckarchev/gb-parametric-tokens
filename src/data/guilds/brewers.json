@@ -20,6 +20,7 @@
   "genericTokens": [
     {
       "name": "Beer Token",
+      "iconId": "beer-token",
       "maxCopies": 6
     }
   ],

@@ -45,6 +45,11 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
     crestScale: 0.65,
     fontId: DEFAULT_BODY_FONT_ID,
   },
+  goalInfluence: {
+    topText: "Goal",
+    bottomText: "Influence",
+    noTextCrestScale: 0.85,
+  },
   // Two fixed letters never need fitting, so they can wear a rounder, wider
   // face than the condensed one the rest of the text needs.
   momentum: {
@@ -53,6 +58,8 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
     ringInsetMm: 0.8,
     ringWidthMm: 0.6,
   },
+  // A little heavier than Momentum's ring, on discs twice its size.
+  marker: { ringEnabled: true, ringInsetMm: 1, ringWidthMm: 0.8 },
   condition: { iconScale: 0.72 },
   aoe: {
     bandWidthMm: 6,

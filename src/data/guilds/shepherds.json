@@ -8,6 +8,14 @@
   "genericTokens": [
     {
       "name": "Harvest Influence",
+      "iconId": "wool-ball",
+      "maxCopies": 5
+    },
+    {
+      "name": "Harvest Marker",
+      "iconId": "raw-wool",
+      "iconScale": 0.9,
+      "diameterMm": 30,
       "maxCopies": 5
     }
   ],

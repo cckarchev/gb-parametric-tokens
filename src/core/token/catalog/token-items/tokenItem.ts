@@ -98,12 +98,29 @@ export type RingBadgeTuning = {
   fontId: string;
 };
 
-export type MomentumTuning = {
-  textSizeMm: number;
-  fontId: string;
+export type GoalInfluenceTuning = {
+  // Either can be blank, which leaves that line out.
+  topText: string;
+  bottomText: string;
+  // Replaces the ring badge's crest scale when both texts are blank: with
+  // nothing to stay clear of, the crest can take the whole disc.
+  noTextCrestScale: number;
+};
+
+export type RimRingTuning = {
   // From the rim to the ring decoration's outer edge.
   ringInsetMm: number;
   ringWidthMm: number;
+};
+
+export type MomentumTuning = RimRingTuning & {
+  textSizeMm: number;
+  fontId: string;
+};
+
+// The pitch markers: generic tokens whose diameter the rules fix.
+export type MarkerTuning = RimRingTuning & {
+  ringEnabled: boolean;
 };
 
 export type ConditionTuning = {
@@ -138,7 +155,9 @@ export type TokenTuning = {
   discToken: DiscTokenTuning;
   characterToken: CharacterTokenTuning;
   ringBadge: RingBadgeTuning;
+  goalInfluence: GoalInfluenceTuning;
   momentum: MomentumTuning;
+  marker: MarkerTuning;
   condition: ConditionTuning;
   aoe: AoeTuning;
 };

@@ -1,0 +1,41 @@
+import { PercentField } from "@/components/primitives/PercentField";
+import { TextField } from "@/components/primitives/text-field/TextField";
+import type { GoalInfluenceTuning } from "@/core/token/catalog/token-items/tokenItem";
+
+import { CREST_SCALE_BOUNDS } from "../shared/fieldBounds";
+
+// About half the default badge's circle, so the two lines never meet.
+const MAX_LINE_LENGTH = 16;
+
+type GoalInfluenceFieldsProps = {
+  goalInfluence: GoalInfluenceTuning;
+  onChange: (goalInfluence: GoalInfluenceTuning) => void;
+};
+
+export const GoalInfluenceFields = ({
+  goalInfluence,
+  onChange,
+}: GoalInfluenceFieldsProps) => (
+  <>
+    <TextField
+      label="Goal Influence top text"
+      value={goalInfluence.topText}
+      maxLength={MAX_LINE_LENGTH}
+      onChange={(topText) => onChange({ ...goalInfluence, topText })}
+    />
+    <TextField
+      label="Goal Influence bottom text"
+      value={goalInfluence.bottomText}
+      maxLength={MAX_LINE_LENGTH}
+      onChange={(bottomText) => onChange({ ...goalInfluence, bottomText })}
+    />
+    <PercentField
+      label="Goal Influence crest size without text (%)"
+      value={goalInfluence.noTextCrestScale}
+      {...CREST_SCALE_BOUNDS}
+      onChange={(noTextCrestScale) =>
+        onChange({ ...goalInfluence, noTextCrestScale })
+      }
+    />
+  </>
+);

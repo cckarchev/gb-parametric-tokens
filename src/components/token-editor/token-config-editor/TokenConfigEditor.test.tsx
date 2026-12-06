@@ -113,8 +113,10 @@ const RESET_CASES: ResetCase[] = [
         crestScale: 0.3,
         fontId: DEFAULT_DISPLAY_FONT_ID,
       },
+      goalInfluence: { topText: "", bottomText: "", noTextCrestScale: 1.2 },
     },
     restored: {
+      goalInfluence: DEFAULT_SHARED_CONFIG.goalInfluence,
       goalInfluenceShape: DEFAULT_SHARED_CONFIG.goalInfluenceShape,
       ringBadge: DEFAULT_SHARED_CONFIG.ringBadge,
     },
@@ -130,6 +132,11 @@ const RESET_CASES: ResetCase[] = [
       },
     },
     restored: { momentum: DEFAULT_SHARED_CONFIG.momentum },
+  },
+  {
+    title: "Pitch markers",
+    edited: { marker: { ringEnabled: false, ringInsetMm: 3, ringWidthMm: 2 } },
+    restored: { marker: DEFAULT_SHARED_CONFIG.marker },
   },
   {
     title: "Conditions",
@@ -382,6 +389,24 @@ describe("TokenConfigEditor text sizes and colors", () => {
     expect(
       within(printOptions).queryByLabelText("Fillet between stud and arc"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("TokenConfigEditor Goal Influence text", () => {
+  it("edits only the Goal Influence line that changed", async () => {
+    const onChange = vi.fn();
+
+    renderEditor({ onChange });
+    await openSection("Goal Influence and ring badges");
+
+    fireEvent.change(screen.getByLabelText("Goal Influence top text"), {
+      target: { value: "" },
+    });
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...sharedConfig,
+      goalInfluence: { ...sharedConfig.goalInfluence, topText: "" },
+    });
   });
 });
 

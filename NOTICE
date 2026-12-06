@@ -8,7 +8,8 @@ The character, effect and guild data started from GBPlaybook
 guild crests come from its icon font. Thanks to its author and contributors for
 the card data and the icons this generator is built on.
 
-The condition icons in public/icons/conditions/ were drawn for this project.
+The condition icons in public/icons/conditions/, other than bleeding and poison,
+were drawn for this project.
 
 Fonts
 -----

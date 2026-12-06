@@ -1,3 +1,5 @@
+import type { Vec2 } from "../types";
+
 // Characters and generic tokens are still keyed by their own `name`, which is
 // unique across the catalog (see characters.json's vX/sX veteran/seasoned
 // naming). Effects are not: one ability can offer several outcomes, each its
@@ -70,6 +72,14 @@ export type CatalogCharacter = {
 export type CatalogGenericToken = {
   name: string;
   iconId?: string;
+  // Scales the icon on top of the shared crest scale, for artwork whose corners
+  // would otherwise reach past the disc.
+  iconScale?: number;
+  // See IconSpec.offsetMm.
+  iconOffsetMm?: Vec2;
+  // Only for a pitch marker, whose size the rules fix. Omitted means the shared
+  // disc diameter.
+  diameterMm?: number;
   // Max simultaneous copies of this token in play. Omitted means the UI's own
   // default cap (see GuildTokenList's MAX_COPIES), only set when the rules
   // impose a lower one.

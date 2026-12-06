@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { TokenSpec } from "../types";
-import { requireDiscShape } from "./computeReliefComponentsShared";
+import { PRINT_PROFILES } from "../printProfiles";
+import type { IconSpec, TokenSpec, Vec2 } from "../types";
+import {
+  buildCenterIconComponents,
+  requireDiscShape,
+} from "./computeReliefComponentsShared";
 
 const spec = (shape: TokenSpec["shape"]): TokenSpec => ({
   version: 1,
@@ -39,5 +43,43 @@ describe("requireDiscShape", () => {
     expect(() =>
       requireDiscShape(spec(arcShape), "computeRingReliefComponents"),
     ).toThrow('computeRingReliefComponents requires a disc shape, got "arc"');
+  });
+});
+
+describe("buildCenterIconComponents", () => {
+  const squareSvg = '<svg><path d="M0 0L10 0L10 10L0 10Z"/></svg>';
+  const discDiameterMm = 40;
+
+  const buildContours = async (offsetMm?: Vec2): Promise<Vec2[][]> => {
+    const icon: IconSpec = {
+      iconId: "square",
+      side: "center",
+      scale: 0.5,
+      offsetMm,
+    };
+    const [component] = await buildCenterIconComponents(
+      [icon],
+      discDiameterMm,
+      PRINT_PROFILES.resin,
+      async (iconId) => ({
+        svgSource: squareSvg,
+        resolvedId: iconId,
+        substituted: false,
+      }),
+      [],
+    );
+
+    return component.contours;
+  };
+
+  it("moves the icon off the disc center by its offset", async () => {
+    const centered = await buildContours();
+    const moved = await buildContours([1, 2]);
+
+    const expected = centered.map((contour) =>
+      contour.map(([x, y]) => [x + 1, y + 2]),
+    );
+
+    expect(moved).toEqual(expected);
   });
 });

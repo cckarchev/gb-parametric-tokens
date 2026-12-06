@@ -3,6 +3,9 @@
 // side is "up".
 export const CENTER_ANGLE_DEG = 90;
 
+// The bottom of a ring badge, where its second line is centered.
+export const BOTTOM_CENTER_ANGLE_DEG = 270;
+
 export const HALF_TURN_DEG = 180;
 export const FULL_TURN_DEG = 360;
 

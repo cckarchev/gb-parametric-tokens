@@ -16,8 +16,8 @@ export const buildConditionTokenSpec = (
     condition.iconScale ?? DEFAULT_CONDITION_ICON_SCALE_MULTIPLIER;
   // condition.iconScale's default (0.72) sits below the crest scale on purpose:
   // these icons fill their own square, so a box fit pushes their corners past
-  // the rim (poison already touches it at 0.82). 0.72 leaves every condition
-  // icon about 1mm clear of the edge on the 20mm disc.
+  // the rim. With each condition's own multiplier, 0.72 leaves every icon about
+  // 1mm clear of the edge on the 20mm disc.
   const iconScale = sharedConfig.condition.iconScale * iconScaleMultiplier;
 
   return {
