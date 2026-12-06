@@ -15,6 +15,9 @@ vi.mock("@/core/token/preview/computeBaseOutlineContours", () => ({
   computeBaseOutlineContours: vi.fn(),
 }));
 vi.mock("@/core/token/buildTokenParts", () => ({ buildTokenParts: vi.fn() }));
+vi.mock("@/core/token/mesh/tiltForSupports", () => ({
+  tiltForSupports: vi.fn(),
+}));
 vi.mock("@/core/token/geometry/computePlateLayout", () => ({
   computePlateLayout: vi.fn(),
 }));
@@ -35,6 +38,7 @@ const { computeBaseOutlineContours } = await import(
   "@/core/token/preview/computeBaseOutlineContours"
 );
 const { buildTokenParts } = await import("@/core/token/buildTokenParts");
+const { tiltForSupports } = await import("@/core/token/mesh/tiltForSupports");
 const { computePlateLayout } = await import(
   "@/core/token/geometry/computePlateLayout"
 );
@@ -81,6 +85,7 @@ beforeEach(() => {
   vi.mocked(computeReliefComponents).mockReset();
   vi.mocked(computeBaseOutlineContours).mockReset();
   vi.mocked(buildTokenParts).mockReset();
+  vi.mocked(tiltForSupports).mockReset();
   vi.mocked(computePlateLayout).mockReset();
   vi.mocked(buildCombinedThreeMfModel).mockReset();
   vi.mocked(buildThreeMfArchive).mockReset();
@@ -140,6 +145,7 @@ const exportRequest = (items: TokenItem[]): ExportRequest => ({
   requestId: 1,
   items,
   colorGroups,
+  tiltForSupports: false,
 });
 
 // Two preview fixtures: a grouped token that passes with a warning, and an
@@ -395,5 +401,39 @@ describe("handleExport plate", () => {
       status: "ok",
       archive,
     });
+  });
+});
+
+describe("handleExport tilt", () => {
+  const exportTilted = async (printProfileId: string) => {
+    const flatPart = fakePart("NoError");
+    const tiltedPart = fakePart("NoError");
+
+    vi.mocked(computeReliefComponents).mockResolvedValue(CLEAN_RELIEF);
+    vi.mocked(buildTokenParts).mockResolvedValue([flatPart]);
+    vi.mocked(tiltForSupports).mockReturnValue([tiltedPart]);
+    vi.mocked(computePlateLayout).mockReturnValue([[[0, 0]]]);
+    vi.mocked(buildCombinedThreeMfModel).mockReturnValue(FAKE_MODEL);
+    vi.mocked(buildThreeMfArchive).mockReturnValue(new Uint8Array([1]));
+
+    const item = { ...TOKEN_A, spec: { ...discSpec, printProfileId } };
+
+    await handleExport({ ...exportRequest([item]), tiltForSupports: true });
+
+    const [exportedItems] = vi.mocked(buildCombinedThreeMfModel).mock.calls[0];
+
+    return { exportedPart: exportedItems[0].parts[0], flatPart, tiltedPart };
+  };
+
+  it("tilts a resin token", async () => {
+    const { exportedPart, tiltedPart } = await exportTilted("resin");
+
+    expect(exportedPart).toBe(tiltedPart);
+  });
+
+  it("leaves an FDM token flat", async () => {
+    const { exportedPart, flatPart } = await exportTilted("fdm-04");
+
+    expect(exportedPart).toBe(flatPart);
   });
 });

@@ -17,6 +17,7 @@ import {
   collectGrowOutlineContours,
   type ReliefComponent,
 } from "@/core/token/mesh/reliefComponent";
+import { tiltForSupports } from "@/core/token/mesh/tiltForSupports";
 import type { TokenPart } from "@/core/token/mesh/tokenPart";
 import { computeBaseOutlineContours } from "@/core/token/preview/computeBaseOutlineContours";
 import { PRINT_PROFILES } from "@/core/token/printProfiles";
@@ -58,6 +59,7 @@ export type ExportRequest = {
   requestId: number;
   items: TokenItem[];
   colorGroups: ColorGroupSpec[];
+  tiltForSupports: boolean;
 };
 export type ExportFailureItem = Pick<TokenItem, "id" | "label"> & {
   reason: string;
@@ -200,6 +202,12 @@ const buildExportItem = async (
   return { item, parts };
 };
 
+const tiltBuiltItem = ({ item, parts }: BuiltExportItem): BuiltExportItem => {
+  const { canTiltForSupports } = PRINT_PROFILES[item.spec.printProfileId];
+
+  return { item, parts: canTiltForSupports ? tiltForSupports(parts) : parts };
+};
+
 // Every built token laid out on one plate, packed into a 3MF archive.
 const packThreeMfArchive = (
   built: BuiltExportItem[],
@@ -249,11 +257,13 @@ export const handleExport = async (
     };
   }
 
+  const plateItems = request.tiltForSupports ? built.map(tiltBuiltItem) : built;
+
   return {
     kind: "export",
     requestId: request.requestId,
     status: "ok",
-    archive: packThreeMfArchive(built, request.colorGroups),
+    archive: packThreeMfArchive(plateItems, request.colorGroups),
   };
 };
 

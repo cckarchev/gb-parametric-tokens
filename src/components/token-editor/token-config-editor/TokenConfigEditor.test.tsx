@@ -218,6 +218,27 @@ describe("TokenConfigEditor", () => {
   });
 });
 
+describe("TokenConfigEditor resin tilt", () => {
+  it("turns the tilt on for a resin profile", async () => {
+    const onChange = vi.fn();
+    const resinConfig = { ...sharedConfig, printProfileId: "resin" };
+
+    renderEditor({ sharedConfig: resinConfig, onChange });
+    await userEvent.click(screen.getByLabelText("Tilt for resin supports"));
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...resinConfig,
+      tiltForSupports: true,
+    });
+  });
+
+  it("disables the tilt for an FDM profile", () => {
+    renderEditor();
+
+    expect(screen.getByLabelText("Tilt for resin supports")).toBeDisabled();
+  });
+});
+
 describe("TokenConfigEditor shapes", () => {
   it("updates only the relief field when the quick relief selector changes", async () => {
     const onChange = vi.fn();

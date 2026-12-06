@@ -9,6 +9,7 @@ export const PRINT_PROFILES: Record<string, PrintProfile> = {
     minFeatureGapMm: 0.15,
     bezierToleranceMm: 0.02,
     defaultRelief: "engraved",
+    canTiltForSupports: true,
   },
   "fdm-025": {
     id: "fdm-025",
@@ -21,6 +22,7 @@ export const PRINT_PROFILES: Record<string, PrintProfile> = {
     minFeatureGapMm: 0.25,
     bezierToleranceMm: 0.08,
     defaultRelief: "raised",
+    canTiltForSupports: false,
   },
   "fdm-04": {
     id: "fdm-04",
@@ -30,6 +32,7 @@ export const PRINT_PROFILES: Record<string, PrintProfile> = {
     minFeatureGapMm: 0.4,
     bezierToleranceMm: 0.1,
     defaultRelief: "raised",
+    canTiltForSupports: false,
   },
 };
 

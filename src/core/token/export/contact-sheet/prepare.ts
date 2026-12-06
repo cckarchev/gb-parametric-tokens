@@ -12,8 +12,9 @@ import {
 import type { FlippedContactSheetItem, PreparedSection } from "./types";
 
 // One group per disc diameter, so each size gets its own tightly fitted grid
-// instead of every disc sitting in a cell sized for the biggest. Groups keep
-// the order their first item was selected in.
+// instead of every disc sitting in a cell sized for the biggest. Smallest
+// first, like the exported plate, so switching one token off never moves
+// another group.
 export const groupDiscItemsByDiameter = (
   discItems: FlippedContactSheetItem[],
 ): FlippedContactSheetItem[][] => {
@@ -27,7 +28,12 @@ export const groupDiscItemsByDiameter = (
     itemsByDiameterMm.set(diameterMm, group);
   }
 
-  return [...itemsByDiameterMm.values()];
+  return [...itemsByDiameterMm.entries()]
+    .sort(
+      ([firstDiameterMm], [secondDiameterMm]) =>
+        firstDiameterMm - secondDiameterMm,
+    )
+    .map(([, group]) => group);
 };
 
 // Without the base-reference circle an arc cell hugs its tokens vertically.

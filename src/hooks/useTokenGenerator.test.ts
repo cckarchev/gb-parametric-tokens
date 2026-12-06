@@ -558,6 +558,7 @@ describe("useTokenGenerator settings import", () => {
       balanceTwoLineSizes: true,
       iconOverflowBehavior: "trim",
       aoeTemplateVariant: "compactDisc",
+      tiltForSupports: true,
     };
     const file = new File([JSON.stringify(importedConfig)], "settings.json", {
       type: "application/json",
@@ -607,8 +608,8 @@ describe("useTokenGenerator older settings files", () => {
       effectSizeMm: 3,
       showSecondLine: false,
       balanceTwoLineSizes: true,
-      // iconOverflowBehavior and aoeTemplateVariant intentionally absent, as in
-      // a file exported before they existed.
+      // iconOverflowBehavior, aoeTemplateVariant and tiltForSupports
+      // intentionally absent, as in a file exported before they existed.
     };
     const file = new File([JSON.stringify(importedConfig)], "settings.json", {
       type: "application/json",
@@ -628,6 +629,7 @@ describe("useTokenGenerator older settings files", () => {
       },
       iconOverflowBehavior: "grow",
       aoeTemplateVariant: "ring",
+      tiltForSupports: false,
     });
     expect(result.current.importSettingsError).toBeUndefined();
   });

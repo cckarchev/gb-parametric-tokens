@@ -41,14 +41,14 @@ const disc = (diameterMm: number): FlippedContactSheetItem =>
   ]);
 
 describe("groupDiscItemsByDiameter", () => {
-  it("groups discs by diameter, in the order each diameter first appears", () => {
+  it("groups discs by diameter, smallest first whatever order they come in", () => {
     const smallDiameterMm = 15;
     const largeDiameterMm = 20;
     const small = disc(smallDiameterMm);
     const large = disc(largeDiameterMm);
     const otherSmall = disc(smallDiameterMm);
 
-    const groups = groupDiscItemsByDiameter([small, large, otherSmall]);
+    const groups = groupDiscItemsByDiameter([large, small, otherSmall]);
 
     expect(groups).toEqual([[small, otherSmall], [large]]);
   });
