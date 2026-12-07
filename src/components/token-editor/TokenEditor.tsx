@@ -58,10 +58,10 @@ export const TokenEditor = () => {
               />
 
               <ExportPanel
-                isExporting={generator.isExporting}
+                exportingFormat={generator.exportingFormat}
                 exportError={generator.exportError}
                 exportFailures={generator.exportFailures}
-                onExport={generator.exportThreeMf}
+                onExport={generator.exportTokens}
                 isPreviewing={generator.isPreviewing}
                 validCount={generator.validCount}
                 invalidCount={generator.invalidCount}

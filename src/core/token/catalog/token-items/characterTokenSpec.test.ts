@@ -16,6 +16,8 @@ const CREST_SCALE = 0.8;
 const NAME_SIZE_MM = 3;
 const SINGLE_LINE_NAME_SIZE_MM = 4;
 const EFFECT_SIZE_MM = 2;
+const LONG_NAME_SIZE_MM = 3;
+const LONG_EFFECT_SIZE_MM = 1.9;
 const BALANCE_NAME_SCALE = 0.5;
 const BALANCE_EFFECT_SCALE = 2;
 
@@ -117,7 +119,7 @@ describe("buildCharacterTokenSpec arc lines", () => {
     ]);
   });
 
-  it("falls back to the regular name size when the single-line name doesn't fit", () => {
+  it("lets a lone name shrink as far as a two-line one when it is long", () => {
     const spec = buildCharacterTokenSpec(
       nameOnlyEffect,
       GUILD_ICON_ID,
@@ -125,12 +127,12 @@ describe("buildCharacterTokenSpec arc lines", () => {
       config,
     );
 
-    expect(spec.lines[0].fallbackSizeMm).toBe(NAME_SIZE_MM);
+    expect(spec.lines[0].longTextSizeMm).toBe(LONG_NAME_SIZE_MM);
   });
 });
 
 describe("buildCharacterTokenSpec line sizes", () => {
-  it("gives a two-line name no fallback size", () => {
+  it("gives each line its own size for long text", () => {
     const spec = buildCharacterTokenSpec(
       arcEffect,
       GUILD_ICON_ID,
@@ -138,9 +140,9 @@ describe("buildCharacterTokenSpec line sizes", () => {
       config,
     );
 
-    expect(spec.lines.map((line) => line.fallbackSizeMm)).toEqual([
-      undefined,
-      undefined,
+    expect(spec.lines.map((line) => line.longTextSizeMm)).toEqual([
+      LONG_NAME_SIZE_MM,
+      LONG_EFFECT_SIZE_MM,
     ]);
   });
 
@@ -173,6 +175,31 @@ describe("buildCharacterTokenSpec line sizes", () => {
     expect(spec.lines[1].sizeMm).toBeCloseTo(
       EFFECT_SIZE_MM * BALANCE_EFFECT_SCALE,
     );
+  });
+});
+
+describe("buildCharacterTokenSpec long names", () => {
+  const nameWrapSizeMm = (changes: Partial<SharedConfig>) =>
+    buildCharacterTokenSpec(arcEffect, GUILD_ICON_ID, GUILD_ICON_SCALE, {
+      ...config,
+      ...changes,
+    }).lines[0].wrapSizeMm;
+
+  it("lets a name wrap, a bit under the name size, when wrapping is on and the second line off", () => {
+    const wrapSizeMm = nameWrapSizeMm({
+      showSecondLine: false,
+      wrapLongNames: true,
+    });
+
+    expect(wrapSizeMm).toBeGreaterThan(0);
+    expect(wrapSizeMm).toBeLessThan(NAME_SIZE_MM);
+  });
+
+  it("never wraps while the second line is on, or with wrapping off", () => {
+    expect(nameWrapSizeMm({ wrapLongNames: true })).toBeUndefined();
+    expect(
+      nameWrapSizeMm({ showSecondLine: false, wrapLongNames: false }),
+    ).toBeUndefined();
   });
 });
 

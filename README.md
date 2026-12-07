@@ -1,6 +1,6 @@
 # GB Parametric Tokens
 
-A parametric **Guild Ball** token generator, used by the CCK Guild Ball group. Pick a guild, choose which reminder tokens to print and how many copies of each, tune shape, text and relief, check the live preview, then download a `.3mf` ready to slice.
+A parametric **Guild Ball** token generator, used by the CCK Guild Ball group. Pick a guild, choose which reminder tokens to print and how many copies of each, tune shape, text and relief, check the live preview, then download a `.3mf`, or a `.zip` of STLs, ready to slice.
 
 Everything runs in the browser: text is laid out from real glyph metrics (opentype.js), the geometry is built with Manifold (WebAssembly) in a Web Worker, and the 3MF is zipped client side. There is no server.
 
@@ -15,7 +15,7 @@ Live at [gb-tokens.cckarchev.ar](https://gb-tokens.cckarchev.ar).
 - **Relief styles**: raised, engraved, or flat inlay (each color its own part, for multicolor printing).
 - **Print profiles**: resin (SLA/DLP), FDM 0.4mm and FDM 0.25mm, each with its own minimum stroke, relief height and feature gap.
 - **Layout checks**: non-blocking warnings for text or icons that overflow, strokes too thin to print, and broken footprints.
-- **Export**: one `.3mf` per guild, each token copy its own named object laid out on the plate, flat or (for resin) already tilted for supports. Settings save and load as `token-settings.json`.
+- **Export**: one `.3mf` per guild, each token copy its own named object laid out on the plate, or a `.zip` with one STL per token, flat or (for resin) already tilted for supports. Warnings are listed before downloading and never block it. Settings save and load as `token-settings.json`.
 
 ## Stack
 

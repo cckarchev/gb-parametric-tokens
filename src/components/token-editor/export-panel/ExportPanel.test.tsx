@@ -12,7 +12,7 @@ type ExportPanelProps = Parameters<typeof ExportPanel>[0];
 // sets is what it covers.
 const panelElement = (overrides: Partial<ExportPanelProps> = {}) => (
   <ExportPanel
-    isExporting={false}
+    exportingFormat={undefined}
     exportError={undefined}
     exportFailures={[]}
     onExport={vi.fn()}
@@ -47,16 +47,39 @@ describe("ExportPanel", () => {
     renderPanel({ onExport });
 
     await userEvent.click(
-      screen.getByRole("button", { name: "Download tokens (.3mf)" }),
+      screen.getByRole("button", { name: "Download full plate (.3mf)" }),
     );
 
-    expect(onExport).toHaveBeenCalledOnce();
+    expect(onExport).toHaveBeenCalledExactlyOnceWith("threeMf");
   });
 
-  it("disables the button and changes its label while exporting", () => {
-    renderPanel({ isExporting: true });
+  it("offers the tokens as separate STLs too", async () => {
+    const onExport = vi.fn();
+
+    renderPanel({ onExport });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Download separate STLs (.zip)" }),
+    );
+
+    expect(onExport).toHaveBeenCalledExactlyOnceWith("stlZip");
+  });
+
+  it("waits for the preview's check before offering a download", () => {
+    renderPanel({ isPreviewing: true });
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toBeDisabled();
+    }
+  });
+
+  it("disables both buttons and changes the label of the one exporting", () => {
+    renderPanel({ exportingFormat: "threeMf" });
 
     expect(screen.getByRole("button", { name: "Exporting..." })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Download separate STLs (.zip)" }),
+    ).toBeDisabled();
   });
 
   it("shows the export error as an alert", () => {
@@ -97,6 +120,53 @@ describe("ExportPanel", () => {
     renderPanel({ validCount: 0 });
 
     expect(getVisibleText("No tokens selected.")).toBeInTheDocument();
+  });
+});
+
+describe("ExportPanel warnings dialog", () => {
+  const openDialog = async () => {
+    const onExport = vi.fn();
+
+    renderPanel({
+      onExport,
+      invalidCount: 1,
+      invalidItems: [
+        { id: "a", name: "Influence", reason: "8 of 15 details too thin." },
+      ],
+    });
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Download separate STLs (.zip)" }),
+    );
+
+    return { onExport, dialog: screen.getByRole("dialog") };
+  };
+
+  it("lists the warnings before downloading anything", async () => {
+    const { onExport, dialog } = await openDialog();
+
+    expect(dialog).toHaveTextContent("8 of 15 details too thin.");
+    expect(onExport).not.toHaveBeenCalled();
+  });
+
+  it("downloads the chosen format anyway once confirmed", async () => {
+    const { onExport } = await openDialog();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Download anyway" }),
+    );
+
+    expect(onExport).toHaveBeenCalledExactlyOnceWith("stlZip");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("downloads nothing when cancelled", async () => {
+    const { onExport } = await openDialog();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onExport).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 

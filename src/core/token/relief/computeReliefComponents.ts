@@ -24,14 +24,10 @@ export type { LoadIconSource, LoadIconSourceResult };
 
 export type ComputeReliefComponentsResult = {
   reliefComponents: ReliefComponent[];
-  // False whenever anything needs attention, layout warnings included: drives
-  // the preview's "needs attention" list and the contact sheet marker.
+  // False whenever anything needs attention: drives the "needs attention" list
+  // and the contact sheet marker. It never blocks an export, since some crests
+  // always lose a detail at this size: whoever prints decides.
   valid: boolean;
-  // Only the failures that make a print go wrong (a detail too thin to print,
-  // an icon's unsupported overhang) stop the export. Layout warnings (see
-  // validateLayoutGeometry.ts) are left to the user's judgment in the preview:
-  // a crest grazing a long name still prints fine.
-  blocksExport: boolean;
   componentFailures: ComponentFailure[];
   warnings: string[];
 };
@@ -140,13 +136,15 @@ export const computeReliefComponents = async (
     footprintContours,
   );
 
-  const blockingFailures = [...strokeFailures, ...overflowFailures];
-  const componentFailures = [...blockingFailures, ...layoutFailures];
+  const componentFailures = [
+    ...strokeFailures,
+    ...overflowFailures,
+    ...layoutFailures,
+  ];
 
   return {
     reliefComponents,
     valid: componentFailures.length === 0,
-    blocksExport: blockingFailures.length > 0,
     componentFailures,
     warnings,
   };

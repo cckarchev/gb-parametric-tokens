@@ -10,7 +10,7 @@ import type {
 // falls back to its fillet radius for an arc that has none.
 export const DEFAULT_ARC_SHAPE: ArcShapeSpec = {
   type: "arc",
-  ribbonWidthMm: 6,
+  ribbonWidthMm: 8,
   ribbonLengthMm: 30,
   studDiameterMm: 12,
   studFilletEnabled: true,

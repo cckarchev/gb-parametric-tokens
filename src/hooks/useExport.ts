@@ -11,10 +11,18 @@ import type {
   SharedConfig,
   TokenItem,
 } from "@/core/token/catalog/token-items/tokenItem";
+import type { ExportFormat } from "@/core/token/export/exportFormat";
+import { toSafeName } from "@/core/token/export/exportNames";
 
 import type { PendingExport } from "./useWorker";
 
-const THREE_MF_MIME_TYPE = "model/3mf";
+const FILE_TYPE_BY_FORMAT: Record<
+  ExportFormat,
+  { extension: string; mimeType: string }
+> = {
+  threeMf: { extension: "3mf", mimeType: "model/3mf" },
+  stlZip: { extension: "zip", mimeType: "application/zip" },
+};
 // The archive's name while no guild is loaded, which the UI never lets an
 // export reach.
 const FALLBACK_ARCHIVE_NAME = "tokens";
@@ -27,59 +35,64 @@ export const useExport = (
   guildName: string | undefined,
   sharedConfig: SharedConfig,
 ) => {
-  const [isExporting, setIsExporting] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat>();
   const [exportError, setExportError] = useState<string>();
   const [exportFailures, setExportFailures] = useState<ExportFailureItem[]>([]);
 
-  const exportThreeMf = useCallback(async () => {
-    if (!workerRef.current || tokenItems.length === 0) {
-      return;
-    }
-
-    setExportError(undefined);
-    setExportFailures([]);
-    setIsExporting(true);
-
-    const requestId = ++requestIdRef.current;
-
-    try {
-      const response = await new Promise<ExportResponse>((resolve, reject) => {
-        pendingExportRef.current = { requestId, resolve, reject };
-
-        const request: WorkerRequest = {
-          kind: "export",
-          requestId,
-          items: tokenItems,
-          colorGroups: sharedConfig.colorGroups,
-          tiltForSupports: sharedConfig.tiltForSupports,
-        };
-
-        workerRef.current?.postMessage(request);
-      });
-
-      if (response.status === "failed") {
-        setExportFailures(response.failures);
+  const exportTokens = useCallback(
+    async (format: ExportFormat) => {
+      if (!workerRef.current || tokenItems.length === 0) {
         return;
       }
 
-      downloadBlob(
-        response.archive,
-        `${guildName ?? FALLBACK_ARCHIVE_NAME}.3mf`,
-        THREE_MF_MIME_TYPE,
-      );
-    } catch (error) {
-      setExportError(describeError(error));
-    } finally {
-      setIsExporting(false);
-    }
-  }, [
-    workerRef,
-    requestIdRef,
-    pendingExportRef,
-    tokenItems,
-    guildName,
-    sharedConfig,
-  ]);
+      setExportError(undefined);
+      setExportFailures([]);
+      setExportingFormat(format);
 
-  return { isExporting, exportError, exportFailures, exportThreeMf };
+      const requestId = ++requestIdRef.current;
+
+      try {
+        const response = await new Promise<ExportResponse>(
+          (resolve, reject) => {
+            pendingExportRef.current = { requestId, resolve, reject };
+
+            const request: WorkerRequest = {
+              kind: "export",
+              requestId,
+              format,
+              items: tokenItems,
+              colorGroups: sharedConfig.colorGroups,
+              tiltForSupports: sharedConfig.tiltForSupports,
+            };
+
+            workerRef.current?.postMessage(request);
+          },
+        );
+
+        if (response.status === "failed") {
+          setExportFailures(response.failures);
+          return;
+        }
+
+        const { extension, mimeType } = FILE_TYPE_BY_FORMAT[format];
+        const archiveName = toSafeName(guildName ?? FALLBACK_ARCHIVE_NAME);
+
+        downloadBlob(response.archive, `${archiveName}.${extension}`, mimeType);
+      } catch (error) {
+        setExportError(describeError(error));
+      } finally {
+        setExportingFormat(undefined);
+      }
+    },
+    [
+      workerRef,
+      requestIdRef,
+      pendingExportRef,
+      tokenItems,
+      guildName,
+      sharedConfig,
+    ],
+  );
+
+  return { exportingFormat, exportError, exportFailures, exportTokens };
 };

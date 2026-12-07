@@ -4,6 +4,7 @@ type TextFieldProps = {
   label: string;
   value: string;
   maxLength?: number;
+  disabled?: boolean;
   onChange: (value: string) => void;
 };
 
@@ -11,6 +12,7 @@ export const TextField = ({
   label,
   value,
   maxLength,
+  disabled,
   onChange,
 }: TextFieldProps) => (
   <label className={styles.field}>
@@ -20,6 +22,7 @@ export const TextField = ({
       type="text"
       value={value}
       maxLength={maxLength}
+      disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
     />
   </label>

@@ -1,19 +1,41 @@
+import { useState } from "react";
+
 import type { ExportFailureItem } from "@/browser/tokenWorker";
 import { Button } from "@/components/primitives/button/Button";
+import type { ExportFormat } from "@/core/token/export/exportFormat";
 
-import { AttentionList, type InvalidPreviewItem } from "./AttentionList";
+import type { InvalidPreviewItem } from "./AttentionGroups";
+import { AttentionList } from "./AttentionList";
 import styles from "./ExportPanel.module.css";
+import { WarningsDialog } from "./warnings-dialog/WarningsDialog";
 
 type ExportPanelProps = {
-  isExporting: boolean;
+  exportingFormat: ExportFormat | undefined;
   exportError: string | undefined;
   exportFailures: ExportFailureItem[];
-  onExport: () => void;
+  onExport: (format: ExportFormat) => void;
   isPreviewing: boolean;
   validCount: number;
   invalidCount: number;
   invalidItems: InvalidPreviewItem[];
 };
+
+const DOWNLOADS: {
+  format: ExportFormat;
+  label: string;
+  variant: "primary" | "secondary";
+}[] = [
+  {
+    format: "threeMf",
+    label: "Download full plate (.3mf)",
+    variant: "primary",
+  },
+  {
+    format: "stlZip",
+    label: "Download separate STLs (.zip)",
+    variant: "secondary",
+  },
+];
 
 type StatusTone = "neutral" | "ready" | "attention";
 
@@ -51,7 +73,7 @@ const describeStatus = (
 };
 
 export const ExportPanel = ({
-  isExporting,
+  exportingFormat,
   exportError,
   exportFailures,
   onExport,
@@ -60,7 +82,20 @@ export const ExportPanel = ({
   invalidCount,
   invalidItems,
 }: ExportPanelProps) => {
+  // The download waiting on the warnings dialog, which is open while it is set.
+  const [formatToConfirm, setFormatToConfirm] = useState<ExportFormat>();
   const status = describeStatus(isPreviewing, validCount, invalidCount);
+  // While the preview is still checking, its warnings are out of date.
+  const isDownloadDisabled = exportingFormat !== undefined || isPreviewing;
+
+  const requestExport = (format: ExportFormat) => {
+    if (invalidItems.length > 0) {
+      setFormatToConfirm(format);
+      return;
+    }
+
+    onExport(format);
+  };
 
   return (
     <div className={styles.panel}>
@@ -83,12 +118,23 @@ export const ExportPanel = ({
         </p>
       )}
 
-      <Button
-        label={isExporting ? "Exporting..." : "Download tokens (.3mf)"}
-        variant="primary"
-        onClick={onExport}
-        disabled={isExporting}
-      />
+      {DOWNLOADS.map(({ format, label, variant }) => (
+        <Button
+          key={format}
+          label={exportingFormat === format ? "Exporting..." : label}
+          variant={variant}
+          onClick={() => requestExport(format)}
+          disabled={isDownloadDisabled}
+        />
+      ))}
+
+      {formatToConfirm && (
+        <WarningsDialog
+          invalidItems={invalidItems}
+          onConfirm={() => onExport(formatToConfirm)}
+          onClose={() => setFormatToConfirm(undefined)}
+        />
+      )}
 
       {exportError && (
         <p className={styles.alert} role="alert">

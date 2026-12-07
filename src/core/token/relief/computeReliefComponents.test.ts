@@ -516,7 +516,6 @@ describe("computeReliefComponents stroke width", () => {
       kind: "stroke-width",
       source: { kind: "text", text: "l" },
     });
-    expect(result.blocksExport).toBe(true);
 
     if (failure.kind === "stroke-width") {
       expect(failure.vanishedFeatureCount).toBeGreaterThan(0);
@@ -936,7 +935,6 @@ describe("computeReliefComponents, layout checks", () => {
     );
 
     expect(result.valid).toBe(false);
-    expect(result.blocksExport).toBe(false);
     expect(result.componentFailures.map((failure) => failure.kind)).toContain(
       "outside-footprint",
     );

@@ -76,6 +76,7 @@ export const buildIconComponent = async (
     constrainToCircle: overflowBehavior === "shrink",
     limitDiameterMm: icon.limitDiameterMm,
     offsetMm: icon.offsetMm,
+    rimReach: icon.rimReach,
   });
 
   // placeIcon flips Y, and a y-flip reverses contour winding (see

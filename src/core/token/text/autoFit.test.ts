@@ -110,7 +110,7 @@ describe("autoFitLine shrinking", () => {
   });
 });
 
-describe("autoFitLine splitting and fallback", () => {
+describe("autoFitLine splitting and long text", () => {
   it("splits into two lines when a single line cannot fit even at minScale", () => {
     const font = loadTestFont();
 
@@ -137,11 +137,13 @@ describe("autoFitLine splitting and fallback", () => {
     expect(result.lines[0].radiusMm).not.toBe(result.lines[1].radiusMm);
   });
 
-  it("tries the fallback size on one line before splitting", () => {
+  it("shrinks long text further, on one line, before splitting it", () => {
     const font = loadTestFont();
-    const fallbackSizeMm = 4;
+    const sizeMm = 6;
+    const longTextSizeMm = 3;
+    const policy: FitPolicy = { ...fitPolicy, minScale: 0.7 };
     // Resin, because fdm-04's thickest-stroke floor (~3.5mm text) is the same
-    // for both sizes and would hide the fallback.
+    // for both sizes and would hide the lower one.
     const resinProfile = PRINT_PROFILES.resin;
 
     // Same text and sweep as the split case above, which only splits because
@@ -150,24 +152,27 @@ describe("autoFitLine splitting and fallback", () => {
       font,
       {
         text: "Superior Strategy Additional",
-        sizeMm: 6,
-        fallbackSizeMm,
+        sizeMm,
+        longTextSizeMm,
         radiusMm: 37.5,
         availableSweepDeg: 54,
       },
-      fitPolicy,
+      policy,
       resinProfile,
     );
 
     expect(result.truncated).toBe(false);
     expect(result.lines.length).toBe(1);
     expect(result.lines[0].text).toBe("Superior Strategy Additional");
-    expect(result.lines[0].sizeMm).toBeLessThanOrEqual(fallbackSizeMm);
+    // Just under the size's own floor, not all the way down to the long text
+    // one.
+    expect(result.lines[0].sizeMm).toBeLessThan(sizeMm * policy.minScale);
+    expect(result.lines[0].sizeMm).toBeGreaterThan(longTextSizeMm);
   });
 });
 
-describe("autoFitLine fallback and truncation", () => {
-  it("ignores the fallback size when the line already fits at its own size", () => {
+describe("autoFitLine long text and truncation", () => {
+  it("ignores the long text size when the line already fits at its own size", () => {
     const font = loadTestFont();
 
     const result = autoFitLine(
@@ -175,7 +180,7 @@ describe("autoFitLine fallback and truncation", () => {
       {
         text: "Impetus",
         sizeMm: LINE_SIZE_MM,
-        fallbackSizeMm: 3,
+        longTextSizeMm: 3,
         radiusMm: 40,
         availableSweepDeg: 108,
       },

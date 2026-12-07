@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -113,7 +119,12 @@ const RESET_CASES: ResetCase[] = [
         crestScale: 0.3,
         fontId: DEFAULT_DISPLAY_FONT_ID,
       },
-      goalInfluence: { topText: "", bottomText: "", noTextCrestScale: 1.2 },
+      goalInfluence: {
+        textEnabled: false,
+        topText: "",
+        bottomText: "",
+        noTextCrestScale: 1.2,
+      },
     },
     restored: {
       goalInfluence: DEFAULT_SHARED_CONFIG.goalInfluence,
@@ -413,6 +424,27 @@ describe("TokenConfigEditor text sizes and colors", () => {
   });
 });
 
+describe("TokenConfigEditor long names", () => {
+  it("offers to wrap long names only while the second line is off", () => {
+    const onChange = vi.fn();
+    const nameOnlyConfig = { ...sharedConfig, showSecondLine: false };
+
+    renderEditor({
+      sharedConfig: { ...sharedConfig, showSecondLine: true },
+    });
+    expect(screen.getByLabelText("Wrap long names")).toBeDisabled();
+    cleanup();
+
+    renderEditor({ sharedConfig: nameOnlyConfig, onChange });
+    fireEvent.click(screen.getByLabelText("Wrap long names"));
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...nameOnlyConfig,
+      wrapLongNames: true,
+    });
+  });
+});
+
 describe("TokenConfigEditor Goal Influence text", () => {
   it("edits only the Goal Influence line that changed", async () => {
     const onChange = vi.fn();
@@ -427,6 +459,20 @@ describe("TokenConfigEditor Goal Influence text", () => {
     expect(onChange).toHaveBeenCalledWith({
       ...sharedConfig,
       goalInfluence: { ...sharedConfig.goalInfluence, topText: "" },
+    });
+  });
+
+  it("turns the text off without clearing it", async () => {
+    const onChange = vi.fn();
+
+    renderEditor({ onChange });
+    await openSection("Goal Influence and ring badges");
+
+    fireEvent.click(screen.getByLabelText("Goal Influence text"));
+
+    expect(onChange).toHaveBeenCalledWith({
+      ...sharedConfig,
+      goalInfluence: { ...sharedConfig.goalInfluence, textEnabled: false },
     });
   });
 });

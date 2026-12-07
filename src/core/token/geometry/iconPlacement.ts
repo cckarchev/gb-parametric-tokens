@@ -1,4 +1,4 @@
-import type { Vec2 } from "../types";
+import type { RimReach, Vec2 } from "../types";
 import { computeBounds } from "./computeBounds";
 import { flipContoursY } from "./contourTransforms";
 
@@ -13,6 +13,8 @@ type IconPlacementOptions = {
   // Where the caller will move the icon afterwards. Not applied here, only
   // counted when checking the circle.
   offsetMm?: Vec2;
+  // See IconSpec.
+  rimReach?: RimReach;
 };
 
 type PlaceIconResult = {
@@ -52,6 +54,8 @@ const computeCircleFitScale = (
   return (Math.sqrt(discriminant) - projection) / pointLengthSquared;
 };
 
+const NO_ENLARGEMENT = 1;
+
 export const placeIcon = (
   contours: Vec2[][],
   options: IconPlacementOptions,
@@ -67,24 +71,43 @@ export const placeIcon = (
     (bounds.min[0] + bounds.max[0]) / 2,
     (bounds.min[1] + bounds.max[1]) / 2,
   ];
-  const boxFitScaleFactor =
-    (options.targetDiameterMm * options.scale) / largestDimension;
 
-  const { limitDiameterMm = options.targetDiameterMm, offsetMm = NO_OFFSET } =
-    options;
-  // Not multiplied by options.scale: the limit is the physical circle, whatever
-  // size the icon was asked to be.
-  const circleFitScaleFactor = Math.min(
-    ...flipped.flatMap((contour) =>
-      contour.map(([x, y]) =>
-        computeCircleFitScale(
-          [x - center[0], y - center[1]],
-          offsetMm,
-          limitDiameterMm / 2,
+  const {
+    limitDiameterMm = options.targetDiameterMm,
+    offsetMm = NO_OFFSET,
+    rimReach,
+  } = options;
+
+  // The raw artwork's scale factor that puts its farthest point on the circle.
+  const computeReachScaleFactor = (radiusMm: number): number =>
+    Math.min(
+      ...flipped.flatMap((contour) =>
+        contour.map(([x, y]) =>
+          computeCircleFitScale(
+            [x - center[0], y - center[1]],
+            offsetMm,
+            radiusMm,
+          ),
         ),
       ),
-    ),
-  );
+    );
+
+  const computeEnlargement = ({ referenceScale, insetMm }: RimReach) => {
+    const referenceScaleFactor =
+      (options.targetDiameterMm * referenceScale) / largestDimension;
+    const reachScaleFactor = computeReachScaleFactor(
+      options.targetDiameterMm / 2 - insetMm,
+    );
+
+    return Math.max(NO_ENLARGEMENT, reachScaleFactor / referenceScaleFactor);
+  };
+
+  const enlargement = rimReach ? computeEnlargement(rimReach) : NO_ENLARGEMENT;
+  const boxFitScaleFactor =
+    (options.targetDiameterMm * options.scale * enlargement) / largestDimension;
+  // Not multiplied by options.scale: the limit is the physical circle, whatever
+  // size the icon was asked to be.
+  const circleFitScaleFactor = computeReachScaleFactor(limitDiameterMm / 2);
 
   const overflowsCircle =
     circleFitScaleFactor < boxFitScaleFactor - OVERFLOW_EPSILON;

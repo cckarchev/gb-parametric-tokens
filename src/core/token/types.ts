@@ -50,9 +50,14 @@ type TextLayout = "arc" | "flat" | "ring";
 export type LineSpec = {
   text: string;
   sizeMm: number;
-  // Arc layout only: a smaller size to try on one line before splitting the
-  // text in two, for a line whose preferred sizeMm only suits short text.
-  fallbackSizeMm?: number;
+  // Arc layout only: the fit policy's minScale counts from this size when it is
+  // smaller than sizeMm, so long text can shrink further on one line before it
+  // is split in two.
+  longTextSizeMm?: number;
+  // Arc layout only, for a lone line: the size to wrap it at, in two lines,
+  // when that makes it clearly bigger than it fits on one (see
+  // relief/arcTextLayout.ts). Omitted means never.
+  wrapSizeMm?: number;
   radiusMm?: number;
   // Ring layout only: where along the circle the line is centered. Optional for
   // the first two lines, which default to top and bottom (see
@@ -84,7 +89,14 @@ export type IconSpec = {
   // The circle the icon must stay inside, when that is smaller than its stud or
   // disc (a marker's ring). Omitted means the stud or disc itself.
   limitDiameterMm?: number;
+  // Takes an icon with room to spare close to the rim.
+  rimReach?: RimReach;
 };
+
+// An icon that, at referenceScale, stops more than insetMm short of the rim is
+// enlarged until it doesn't. The icon's own scale then applies in proportion,
+// so it can still be made smaller or bigger.
+export type RimReach = { referenceScale: number; insetMm: number };
 
 // "inlay" is flat: each relief color is its own part filling a pocket cut flush
 // into the base, so a multicolor printer prints it in another filament without

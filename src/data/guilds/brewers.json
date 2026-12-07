@@ -20,8 +20,7 @@
   "genericTokens": [
     {
       "name": "Beer Token",
-      "iconId": "beer-token",
-      "maxCopies": 6
+      "iconId": "beer-token"
     }
   ],
   "conditions": ["knockedDown", "bleed", "burning"]
