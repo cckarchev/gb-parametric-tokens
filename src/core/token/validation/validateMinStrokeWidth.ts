@@ -71,12 +71,18 @@ type IconOverflowFailure = {
   source: Extract<ReliefComponentSource, { kind: "icon" }>;
 };
 
+type TruncatedTextFailure = {
+  kind: "truncated-text";
+  source: ReliefComponentSource;
+};
+
 // Every reason a token can land in the "needs attention" list.
 // computeReliefComponents.ts combines every kind into one list,
 // describeTokenFailures.ts turns it into one reason string per token.
 export type ComponentFailure =
   | StrokeWidthFailure
   | IconOverflowFailure
+  | TruncatedTextFailure
   | LayoutGeometryFailure;
 
 const describeReliefComponentSource = (
@@ -104,6 +110,7 @@ export const describeVanishedDetailCount = (
 
 const ICON_OVERFLOW_MESSAGE =
   'extends past its circle and nothing corrects it. See "Icons that overflow their circle".';
+const TRUNCATED_TEXT_MESSAGE = "cut short to fit.";
 const OUTSIDE_FOOTPRINT_MESSAGE = "runs past the token's edge.";
 const BROKEN_FOOTPRINT_MESSAGE =
   "The token's outline came out empty or in separate pieces: check its shape settings.";
@@ -116,6 +123,8 @@ export const describeComponentFailure = (failure: ComponentFailure): string => {
       return `${describeReliefComponentSource(failure.source)}: ${describeVanishedDetailCount(failure)}`;
     case "icon-overflow":
       return `${describeReliefComponentSource(failure.source)}: ${ICON_OVERFLOW_MESSAGE}`;
+    case "truncated-text":
+      return `${describeReliefComponentSource(failure.source)}: ${TRUNCATED_TEXT_MESSAGE}`;
     case "outside-footprint":
       return `${describeReliefComponentSource(failure.source)}: ${OUTSIDE_FOOTPRINT_MESSAGE}`;
     case "crest-over-text": {

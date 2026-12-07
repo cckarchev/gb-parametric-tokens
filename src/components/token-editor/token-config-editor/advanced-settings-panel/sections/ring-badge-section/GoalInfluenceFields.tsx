@@ -5,7 +5,8 @@ import type { GoalInfluenceTuning } from "@/core/token/catalog/token-items/token
 
 import { CREST_SCALE_BOUNDS } from "../shared/fieldBounds";
 
-// About half the default badge's circle, so the two lines never meet.
+// About half the default badge's circle in ordinary text. Two lines of nothing
+// but wide letters can still meet.
 const MAX_LINE_LENGTH = 16;
 
 type GoalInfluenceFieldsProps = {

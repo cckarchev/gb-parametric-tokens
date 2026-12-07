@@ -86,7 +86,10 @@ export const ExportPanel = ({
   const [formatToConfirm, setFormatToConfirm] = useState<ExportFormat>();
   const status = describeStatus(isPreviewing, validCount, invalidCount);
   // While the preview is still checking, its warnings are out of date.
-  const isDownloadDisabled = exportingFormat !== undefined || isPreviewing;
+  const isDownloadDisabled =
+    exportingFormat !== undefined ||
+    isPreviewing ||
+    validCount + invalidCount === 0;
 
   const requestExport = (format: ExportFormat) => {
     if (invalidItems.length > 0) {

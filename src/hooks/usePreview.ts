@@ -39,6 +39,8 @@ export const usePreview = (
 
   useEffect(() => {
     if (!workerRef.current || tokenItems.length === 0) {
+      // Makes a preview still on its way outdated, so it is ignored.
+      requestIdRef.current++;
       setPreviewItems([]);
       setIsPreviewing(false);
       return;

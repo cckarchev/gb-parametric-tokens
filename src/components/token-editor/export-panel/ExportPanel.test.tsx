@@ -116,10 +116,14 @@ describe("ExportPanel", () => {
     expect(container.querySelector('[class*="statusAttention"]')).toBeNull();
   });
 
-  it("shows a neutral message when nothing is selected", () => {
+  it("shows a neutral message and offers no download when nothing is selected", () => {
     renderPanel({ validCount: 0 });
 
     expect(getVisibleText("No tokens selected.")).toBeInTheDocument();
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toBeDisabled();
+    }
   });
 });
 

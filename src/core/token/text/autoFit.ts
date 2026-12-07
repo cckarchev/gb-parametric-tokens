@@ -187,6 +187,20 @@ const splitLineFit = (
   };
 };
 
+// A split moves the halves far off the line's radius, so long text shrinks
+// further on one line first, even past the print profile's floor: a thin stroke
+// is reported and may still print, text off the token can't.
+const computeWholeLineMinScale = (
+  { sizeMm, fitPolicy, effectiveMinScale }: FitContext,
+  longTextSizeMm: number | undefined,
+): number => {
+  if (longTextSizeMm === undefined) {
+    return effectiveMinScale;
+  }
+
+  return fitPolicy.minScale * Math.min(1, longTextSizeMm / sizeMm);
+};
+
 export const autoFitLine = (
   font: Font,
   input: AutoFitLineInput,
@@ -200,17 +214,10 @@ export const autoFitLine = (
     fitPolicy,
     printProfile,
   );
-  // A split moves the halves far off the line's radius, so long text shrinks
-  // further on one line first.
-  const { longTextSizeMm = input.sizeMm } = input;
-  const longTextScale = Math.min(1, longTextSizeMm / input.sizeMm);
-  const wholeLineContext = buildFitContext(
-    font,
-    input.sizeMm,
-    input.availableSweepDeg,
-    { ...fitPolicy, minScale: fitPolicy.minScale * longTextScale },
-    printProfile,
-  );
+  const wholeLineContext: FitContext = {
+    ...context,
+    effectiveMinScale: computeWholeLineMinScale(context, input.longTextSizeMm),
+  };
   const wholeLineFit = fitSingleLine(
     wholeLineContext,
     input.text,

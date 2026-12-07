@@ -436,7 +436,7 @@ describe("computeReliefComponents centering after a shrink", () => {
 });
 
 describe("computeReliefComponents truncation and sources", () => {
-  it("warns when a line gets truncated to fit", async () => {
+  it("needs attention when a line gets truncated to fit", async () => {
     const font = loadTestFont();
     const longText =
       "This line of text is so extremely long that it cannot possibly fit on this arc " +
@@ -457,9 +457,11 @@ describe("computeReliefComponents truncation and sources", () => {
       stubLoadIconSource,
     );
 
-    expect(
-      result.warnings.some((warning) => warning.includes("truncated")),
-    ).toBe(true);
+    expect(result.valid).toBe(false);
+    expect(result.componentFailures).toContainEqual({
+      kind: "truncated-text",
+      source: { kind: "text", text: longText },
+    });
   });
 
   it("tags each relief component with its own origin (text, icon, or decoration)", async () => {

@@ -142,9 +142,6 @@ describe("autoFitLine splitting and long text", () => {
     const sizeMm = 6;
     const longTextSizeMm = 3;
     const policy: FitPolicy = { ...fitPolicy, minScale: 0.7 };
-    // Resin, because fdm-04's thickest-stroke floor (~3.5mm text) is the same
-    // for both sizes and would hide the lower one.
-    const resinProfile = PRINT_PROFILES.resin;
 
     // Same text and sweep as the split case above, which only splits because
     // 6mm is too big.
@@ -158,7 +155,7 @@ describe("autoFitLine splitting and long text", () => {
         availableSweepDeg: 54,
       },
       policy,
-      resinProfile,
+      PRINT_PROFILES.resin,
     );
 
     expect(result.truncated).toBe(false);
@@ -172,6 +169,30 @@ describe("autoFitLine splitting and long text", () => {
 });
 
 describe("autoFitLine long text and truncation", () => {
+  it("shrinks long text past the size the profile prints cleanly rather than split it", () => {
+    const font = loadTestFont();
+    const floorSizeMm =
+      printProfile.minStrokeWidthMm /
+      findFontEntry(undefined).metrics.stemWidthRatio;
+
+    const result = autoFitLine(
+      font,
+      {
+        text: "Superior Strategy Additional",
+        sizeMm: 3.5,
+        longTextSizeMm: 1.9,
+        radiusMm: 37.5,
+        availableSweepDeg: 45,
+      },
+      fitPolicy,
+      printProfile,
+    );
+
+    expect(result.truncated).toBe(false);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0].sizeMm).toBeLessThan(floorSizeMm);
+  });
+
   it("ignores the long text size when the line already fits at its own size", () => {
     const font = loadTestFont();
 

@@ -177,6 +177,15 @@ describe("describeComponentFailure, layout failures", () => {
     expect(message).toBe('Text "Smoke Bomb": runs past the token\'s edge.');
   });
 
+  it("names the text that was cut short", () => {
+    const message = describeComponentFailure({
+      kind: "truncated-text",
+      source: { kind: "text", text: "Smoke Bomb" },
+    });
+
+    expect(message).toBe('Text "Smoke Bomb": cut short to fit.');
+  });
+
   it("names both the crest and the text it overlaps", () => {
     const message = describeComponentFailure({
       kind: "crest-over-text",

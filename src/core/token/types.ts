@@ -51,8 +51,8 @@ export type LineSpec = {
   text: string;
   sizeMm: number;
   // Arc layout only: the fit policy's minScale counts from this size when it is
-  // smaller than sizeMm, so long text can shrink further on one line before it
-  // is split in two.
+  // smaller than sizeMm, and the print profile's smallest size is ignored, so
+  // long text can shrink further on one line before it is split in two.
   longTextSizeMm?: number;
   // Arc layout only, for a lone line: the size to wrap it at, in two lines,
   // when that makes it clearly bigger than it fits on one (see

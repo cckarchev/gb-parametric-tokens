@@ -101,6 +101,13 @@ const iconOverflowFailures = (
       source: component.source,
     }));
 
+const truncatedTextFailures = (
+  reliefComponents: ReliefComponent[],
+): ComponentFailure[] =>
+  reliefComponents
+    .filter((component) => component.truncated === true)
+    .map(({ source }) => ({ kind: "truncated-text" as const, source }));
+
 export const computeReliefComponents = async (
   spec: TokenSpec,
   font: Font,
@@ -139,6 +146,7 @@ export const computeReliefComponents = async (
   const componentFailures = [
     ...strokeFailures,
     ...overflowFailures,
+    ...truncatedTextFailures(reliefComponents),
     ...layoutFailures,
   ];
 

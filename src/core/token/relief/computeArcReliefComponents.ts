@@ -60,12 +60,7 @@ const lineComponent = (
   { font, printProfile }: ArcTextContext,
   line: LineSpec,
   fit: LineFit,
-  warnings: string[],
 ): ReliefComponent => {
-  if (fit.truncated) {
-    warnings.push(`Line "${line.text}" was truncated to fit.`);
-  }
-
   const contours = fit.lines.flatMap((outputLine) =>
     layoutArcText(
       font,
@@ -85,6 +80,7 @@ const lineComponent = (
     contours,
     colorGroup: line.colorGroup,
     source: { kind: "text", text: line.text },
+    truncated: fit.truncated,
   };
 };
 
@@ -115,7 +111,7 @@ export const computeArcReliefComponents = async (
   );
 
   const lineComponents = layoutArcTextLines(context, shape, crestContours).map(
-    ({ line, fit }) => lineComponent(context, line, fit, warnings),
+    ({ line, fit }) => lineComponent(context, line, fit),
   );
 
   return [...iconComponents, ...lineComponents];
