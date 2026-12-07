@@ -15,11 +15,10 @@ import { layoutArcTextLines } from "./arcTextLayout";
 const { arcShape, fitPolicy } = DEFAULT_SHARED_CONFIG;
 const WRAP_SIZE_MM = 4;
 
-const layout = (text: string, wrapSizeMm: number | undefined) => {
-  const line: LineSpec = { text, sizeMm: 6, longTextSizeMm: 3, wrapSizeMm };
+const layoutLines = (lines: LineSpec[]) => {
   const placedLines = layoutArcTextLines(
     {
-      spec: { ...arcSpec, shape: arcShape, fitPolicy, lines: [line] },
+      spec: { ...arcSpec, shape: arcShape, fitPolicy, lines },
       font: loadTestFont(),
       printProfile: PRINT_PROFILES.resin,
     },
@@ -29,6 +28,9 @@ const layout = (text: string, wrapSizeMm: number | undefined) => {
 
   return placedLines.flatMap(({ fit }) => fit.lines);
 };
+
+const layout = (text: string, wrapSizeMm: number | undefined) =>
+  layoutLines([{ text, sizeMm: 6, longTextSizeMm: 3, wrapSizeMm }]);
 
 describe("layoutArcTextLines wrapping", () => {
   it("wraps a long name into two lines of one size, bigger than it fits on one", () => {
@@ -77,5 +79,31 @@ describe("layoutArcTextLines wrapping", () => {
     const texts = layout("Counterintelligence", WRAP_SIZE_MM);
 
     expect(texts).toHaveLength(1);
+  });
+});
+
+describe("layoutArcTextLines name and effect", () => {
+  const NameSizeMm = 5;
+  const layoutPair = (name: string, effect = "+1 TAC") =>
+    layoutLines([
+      { text: name, sizeMm: NameSizeMm },
+      { text: effect, sizeMm: 3.5 },
+    ]);
+
+  it("shrinks a pair too tall for the band, and only that one", () => {
+    const [tallName] = layoutPair("Help", "Free play");
+    const [plainName] = layoutPair("Help");
+
+    expect(tallName.sizeMm).toBeLessThan(NameSizeMm);
+    expect(plainName.sizeMm).toBeCloseTo(NameSizeMm);
+  });
+
+  it("moves the lines apart only when a letter of the name hangs below it", () => {
+    const [plainName, plainEffect] = layoutPair("Iron Fist");
+    const [hangingName, hangingEffect] = layoutPair("Eye Spy");
+
+    expect(hangingName.radiusMm - hangingEffect.radiusMm).toBeGreaterThan(
+      plainName.radiusMm - plainEffect.radiusMm,
+    );
   });
 });

@@ -13,16 +13,24 @@ export const estimateAscentMm = (
   return sizeMm * ascentRatio;
 };
 
-// How far the text's lowest letter ("g", "y", a comma) hangs below its baseline.
-export const measureDescentMm = (
+// How far a text's ink reaches from its baseline: up to its tallest letter (a
+// "k" stands above the capitals) and down to its lowest ("g", a comma).
+export type InkExtent = { ascentMm: number; descentMm: number };
+
+export const measureInkExtent = (
   font: Font,
   text: string,
   sizeMm: number,
-): number => {
-  const lowestUnits = Math.min(
-    0,
-    ...font.stringToGlyphs(text).map((glyph) => glyph.getBoundingBox().y1),
-  );
+): InkExtent => {
+  const bounds = font
+    .stringToGlyphs(text)
+    .map((glyph) => glyph.getBoundingBox());
+  const highestUnits = Math.max(0, ...bounds.map(({ y2 }) => y2));
+  const lowestUnits = Math.min(0, ...bounds.map(({ y1 }) => y1));
+  const mmPerUnit = sizeMm / font.unitsPerEm;
 
-  return (-lowestUnits / font.unitsPerEm) * sizeMm;
+  return {
+    ascentMm: highestUnits * mmPerUnit,
+    descentMm: -lowestUnits * mmPerUnit,
+  };
 };

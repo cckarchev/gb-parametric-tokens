@@ -8,7 +8,11 @@ import {
   computeSweepDeg,
 } from "../geometry/studPlacement";
 import { autoFitLine, splitAtMiddleWhitespace } from "../text/autoFit";
-import { estimateAscentMm, measureDescentMm } from "../text/glyphMetrics";
+import {
+  estimateAscentMm,
+  type InkExtent,
+  measureInkExtent,
+} from "../text/glyphMetrics";
 import type {
   ArcShapeSpec,
   LineSpec,
@@ -27,49 +31,70 @@ const CREST_TEXT_CLEARANCE_MM = 0.3;
 // A fixed gap, not proportional to the band width, tuned for the default arc
 // shape and text sizes. Remeasure if either changes.
 const TWO_LINE_GAP_MM = 0.5;
-// Gap kept below a letter that hangs from the outer line of a wrapped name.
+// Gap kept between a letter that hangs from the outer line and the tallest one
+// below it.
 const DESCENT_GAP_MM = 0.2;
+// Two lines too tall to keep this far from both edges shrink until they do.
+const MIN_EDGE_MARGIN_MM = 0.25;
 
-// descentMm is the room kept for letters that hang below the baseline.
-type LineHeight = { sizeMm: number; descentMm: number };
+type LineHeight = { capAscentMm: number; ink: InkExtent };
 
-// Baseline radius of each line on the ribbon (one or two lines). A line
-// takes up its ascent outward from the baseline and, with two lines, its
-// descent inward.
-// - One line: centered on the band.
-// - Two lines: at least TWO_LINE_GAP_MM apart, with equal margins to the inner and outer
-//   edges.
+const computeBaselineGapMm = (
+  outerLine: LineHeight,
+  innerLine: LineHeight,
+): number =>
+  Math.max(
+    innerLine.capAscentMm + TWO_LINE_GAP_MM,
+    innerLine.ink.ascentMm + DESCENT_GAP_MM + outerLine.ink.descentMm,
+  );
+
+const computePairHeightMm = (
+  outerLine: LineHeight,
+  innerLine: LineHeight,
+): number =>
+  outerLine.ink.ascentMm +
+  computeBaselineGapMm(outerLine, innerLine) +
+  innerLine.ink.descentMm;
+
+// Baseline radius of each line on the ribbon.
+// - One line: its capitals centered on the band.
+// - Two lines: far enough apart for their letters not to touch, with equal
+//   margins from the ink to the inner and outer edges.
 const computeLineRadiiMm = (
   innerRadiusMm: number,
-  outerRadiusMm: number,
+  bandWidthMm: number,
   lines: LineHeight[],
-  fontId: string | undefined,
 ): number[] => {
-  const midRadiusMm = (innerRadiusMm + outerRadiusMm) / 2;
-
   if (lines.length !== 2) {
-    return lines.map(
-      ({ sizeMm }) => midRadiusMm - estimateAscentMm(sizeMm, fontId) / 2,
-    );
+    const midRadiusMm = innerRadiusMm + bandWidthMm / 2;
+
+    return lines.map(({ capAscentMm }) => midRadiusMm - capAscentMm / 2);
   }
 
-  const [nameLine, effectLine] = lines;
-  const nameAscentMm = estimateAscentMm(nameLine.sizeMm, fontId);
-  const effectAscentMm = estimateAscentMm(effectLine.sizeMm, fontId);
-  const gapMm = Math.max(TWO_LINE_GAP_MM, nameLine.descentMm + DESCENT_GAP_MM);
-  const bandWidthMm = outerRadiusMm - innerRadiusMm;
+  const [outerLine, innerLine] = lines;
   const marginMm =
-    (bandWidthMm -
-      nameAscentMm -
-      gapMm -
-      effectAscentMm -
-      effectLine.descentMm) /
-    2;
+    (bandWidthMm - computePairHeightMm(outerLine, innerLine)) / 2;
+  const innerLineRadiusMm = innerRadiusMm + marginMm + innerLine.ink.descentMm;
 
-  const effectRadiusMm = innerRadiusMm + marginMm + effectLine.descentMm;
-  const nameRadiusMm = effectRadiusMm + effectAscentMm + gapMm;
+  return [
+    innerLineRadiusMm + computeBaselineGapMm(outerLine, innerLine),
+    innerLineRadiusMm,
+  ];
+};
 
-  return [nameRadiusMm, effectRadiusMm];
+// How much two lines must shrink to fit across the band, 1 when they do. The
+// gaps are taken to shrink too, which leaves the lines a hair closer to the
+// edges than MIN_EDGE_MARGIN_MM.
+const computeBandScale = (bandWidthMm: number, lines: LineHeight[]): number => {
+  const roomMm = bandWidthMm - 2 * MIN_EDGE_MARGIN_MM;
+
+  if (lines.length !== 2 || roomMm <= 0) {
+    return 1;
+  }
+
+  const [outerLine, innerLine] = lines;
+
+  return Math.min(1, roomMm / computePairHeightMm(outerLine, innerLine));
 };
 
 // What laying out an arc token's text lines needs.
@@ -123,25 +148,24 @@ const nominalLineFits = (
     );
   });
 
-// Lines with an explicit radiusMm, or that autoFitLine split in two, keep their
-// own radii.
-const recenteredFit = (
-  line: LineSpec,
-  nominalFit: LineFit,
-  actualRadiusMm: number,
-): LineFit => {
-  const shouldRecenter =
-    line.radiusMm === undefined && nominalFit.lines.length === 1;
+// Lines with an explicit radiusMm, or that autoFitLine split in two, keep the
+// place it gave them.
+const isFreelyPlaced = (line: LineSpec, fit: LineFit): boolean =>
+  line.radiusMm === undefined && fit.lines.length === 1;
 
-  if (!shouldRecenter) {
-    return nominalFit;
-  }
+const scaleFit = (fit: LineFit, scale: number): LineFit => ({
+  ...fit,
+  lines: fit.lines.map((line) => ({
+    ...line,
+    sizeMm: line.sizeMm * scale,
+    trackingMm: line.trackingMm * scale,
+  })),
+});
 
-  return {
-    ...nominalFit,
-    lines: [{ ...nominalFit.lines[0], radiusMm: actualRadiusMm }],
-  };
-};
+const moveFit = (fit: LineFit, radiusMm: number): LineFit => ({
+  ...fit,
+  lines: fit.lines.map((line) => ({ ...line, radiusMm })),
+});
 
 const largestSizeMm = (fit: LineFit): number =>
   Math.max(...fit.lines.map((line) => line.sizeMm));
@@ -151,21 +175,19 @@ const placeLines = (
   context: ArcTextContext,
   shape: ArcShapeSpec,
   crestContours: Vec2[][],
-  computeDescentMm: (text: string, sizeMm: number) => number,
 ): PlacedLine[] => {
   const { spec } = context;
   const availableSweepDeg =
     computeSweepDeg(shape) - 2 * STUD_TEXT_CLEARANCE_DEG;
+  const innerRadiusMm = computeInnerRadiusMm();
+  const bandWidthMm = computeOuterRadiusMm(shape) - innerRadiusMm;
+  const measureLines = (sizesMm: number[]): LineHeight[] =>
+    spec.lines.map(({ text }, index) => ({
+      capAscentMm: estimateAscentMm(sizesMm[index], spec.fontId),
+      ink: measureInkExtent(context.font, text, sizesMm[index]),
+    }));
   const computeRadiiMm = (sizesMm: number[]): number[] =>
-    computeLineRadiiMm(
-      computeInnerRadiusMm(),
-      computeOuterRadiusMm(shape),
-      sizesMm.map((sizeMm, index) => ({
-        sizeMm,
-        descentMm: computeDescentMm(spec.lines[index].text, sizeMm),
-      })),
-      spec.fontId,
-    );
+    computeLineRadiiMm(innerRadiusMm, bandWidthMm, measureLines(sizesMm));
 
   const nominalFits = nominalLineFits(
     context,
@@ -173,15 +195,26 @@ const placeLines = (
     computeRadiiMm(spec.lines.map((line) => line.sizeMm)),
     availableSweepDeg,
   );
+  const areFreelyPlaced = spec.lines.every((line, index) =>
+    isFreelyPlaced(line, nominalFits[index]),
+  );
+  const bandScale = areFreelyPlaced
+    ? computeBandScale(
+        bandWidthMm,
+        measureLines(nominalFits.map(largestSizeMm)),
+      )
+    : 1;
+  const fits = nominalFits.map((fit) => scaleFit(fit, bandScale));
 
-  // autoFitLine may shrink a line, and a shrunk line centered for its nominal
-  // size drifts toward the inner edge. Re-center from the sizes actually
-  // rendered.
-  const actualRadiiMm = computeRadiiMm(nominalFits.map(largestSizeMm));
+  // A line shrunk since it was centered for its nominal size has drifted toward
+  // the inner edge. Re-center from the sizes actually rendered.
+  const actualRadiiMm = computeRadiiMm(fits.map(largestSizeMm));
 
   return spec.lines.map((line, index) => ({
     line,
-    fit: recenteredFit(line, nominalFits[index], actualRadiiMm[index]),
+    fit: isFreelyPlaced(line, fits[index])
+      ? moveFit(fits[index], actualRadiiMm[index])
+      : fits[index],
   }));
 };
 
@@ -212,7 +245,6 @@ const placeWrapped = (
       { ...context, spec: { ...spec, lines } },
       shape,
       crestContours,
-      (text, textSizeMm) => measureDescentMm(context.font, text, textSizeMm),
     );
   };
 
@@ -232,7 +264,7 @@ export const layoutArcTextLines = (
   shape: ArcShapeSpec,
   crestContours: Vec2[][],
 ): PlacedLine[] => {
-  const placedLines = placeLines(context, shape, crestContours, () => 0);
+  const placedLines = placeLines(context, shape, crestContours);
   const wrappedLines = placeWrapped(context, shape, crestContours);
 
   if (!wrappedLines || !isOneRowPerLine(wrappedLines)) {

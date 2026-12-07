@@ -1,0 +1,92 @@
+@import "@cckarchev/shared/breakpoints.css";
+
+.layout {
+  display: grid;
+  /* The settings column has a capped width; the preview takes the rest. */
+  grid-template-columns: 1fr minmax(
+      var(--size-sidebar-min),
+      var(--size-sidebar-max)
+    );
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.previewColumn {
+  position: sticky;
+  top: var(--space-lg);
+  min-width: 0;
+}
+
+.formColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+/* As wide as the page's side padding, so it never covers the content, and fixed
+   to the screen, so it stays put when the panel comes and goes. */
+.toggle {
+  composes: focusRingInset from "../../../styles/mixins.module.css";
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: var(--layer-bar);
+  display: grid;
+  place-items: center;
+  width: var(--space-lg);
+  height: var(--space-3xl);
+  padding: 0;
+  border: var(--border-width-thin) solid var(--color-teal);
+  border-right: none;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-header);
+  color: var(--color-teal);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.toggle:hover {
+  background: var(--color-teal);
+  color: var(--color-bg-base);
+}
+
+.chevron {
+  composes: chevron from "../../../styles/chevron.module.css";
+}
+
+.toggle .chevron {
+  transform: rotate(-45deg);
+}
+
+@media (--tablet-up) {
+  .collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .collapsed .formColumn {
+    display: none;
+  }
+
+  .collapsed .toggle .chevron {
+    transform: rotate(135deg);
+  }
+}
+
+/* Below tablet width the two columns no longer both fit (a readable preview
+   next to the settings column's minimum width), so stack them instead of
+   squeezing either one. The preview already has the whole width, so there is
+   nothing to collapse. */
+@media (--below-tablet) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .previewColumn {
+    position: static;
+  }
+
+  .toggle {
+    display: none;
+  }
+}

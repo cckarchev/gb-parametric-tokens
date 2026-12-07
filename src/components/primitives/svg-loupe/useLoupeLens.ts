@@ -77,7 +77,8 @@ const cursorInRect = (event: ClientPoint, rect: DOMRect): PointPx => ({
   y: event.clientY - rect.top,
 });
 
-// The element's rendered width, kept current as the window resizes.
+// The element's rendered width, kept current as the layout
+// around it changes.
 const useElementWidth = (
   elementRef: RefObject<HTMLElement | null>,
 ): number | undefined => {
@@ -94,11 +95,13 @@ const useElementWidth = (
       setWidthPx(element.getBoundingClientRect().width);
     };
 
+    const observer = new ResizeObserver(measure);
+
     measure();
-    window.addEventListener("resize", measure);
+    observer.observe(element);
 
     return () => {
-      window.removeEventListener("resize", measure);
+      observer.disconnect();
     };
   }, [elementRef]);
 
