@@ -1,10 +1,9 @@
 import { CheckboxField } from "@/components/primitives/checkbox-field/CheckboxField";
-import { NumberField } from "@/components/primitives/number-field/NumberField";
 import { DEFAULT_SHARED_CONFIG } from "@/core/token/catalog/token-items/defaultSharedConfig";
 import type { MarkerTuning } from "@/core/token/catalog/token-items/tokenItem";
 
 import { SectionPanel, type SectionProps } from "./section-panel/SectionPanel";
-import { INSET_BOUNDS, RING_WIDTH_BOUNDS } from "./shared/fieldBounds";
+import { RimRingFields } from "./shared/RimRingFields";
 
 export const MarkersSection = ({ sharedConfig, onChange }: SectionProps) => {
   const { marker } = sharedConfig;
@@ -24,19 +23,10 @@ export const MarkersSection = ({ sharedConfig, onChange }: SectionProps) => {
         checked={marker.ringEnabled}
         onChange={(ringEnabled) => updateMarker({ ringEnabled })}
       />
-      <NumberField
-        label="Ring inset from rim (mm)"
-        value={marker.ringInsetMm}
-        {...INSET_BOUNDS}
+      <RimRingFields
+        ring={marker}
         disabled={!marker.ringEnabled}
-        onChange={(ringInsetMm) => updateMarker({ ringInsetMm })}
-      />
-      <NumberField
-        label="Ring width (mm)"
-        value={marker.ringWidthMm}
-        {...RING_WIDTH_BOUNDS}
-        disabled={!marker.ringEnabled}
-        onChange={(ringWidthMm) => updateMarker({ ringWidthMm })}
+        onChange={updateMarker}
       />
     </SectionPanel>
   );

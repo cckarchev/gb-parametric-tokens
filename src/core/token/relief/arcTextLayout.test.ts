@@ -14,6 +14,7 @@ import { layoutArcTextLines } from "./arcTextLayout";
 
 const { arcShape, fitPolicy } = DEFAULT_SHARED_CONFIG;
 const WRAP_SIZE_MM = 4;
+const NAME_SIZE_MM = 5;
 
 const layoutLines = (lines: LineSpec[]) => {
   const placedLines = layoutArcTextLines(
@@ -83,10 +84,9 @@ describe("layoutArcTextLines wrapping", () => {
 });
 
 describe("layoutArcTextLines name and effect", () => {
-  const NameSizeMm = 5;
   const layoutPair = (name: string, effect = "+1 TAC") =>
     layoutLines([
-      { text: name, sizeMm: NameSizeMm },
+      { text: name, sizeMm: NAME_SIZE_MM },
       { text: effect, sizeMm: 3.5 },
     ]);
 
@@ -94,8 +94,8 @@ describe("layoutArcTextLines name and effect", () => {
     const [tallName] = layoutPair("Help", "Free play");
     const [plainName] = layoutPair("Help");
 
-    expect(tallName.sizeMm).toBeLessThan(NameSizeMm);
-    expect(plainName.sizeMm).toBeCloseTo(NameSizeMm);
+    expect(tallName.sizeMm).toBeLessThan(NAME_SIZE_MM);
+    expect(plainName.sizeMm).toBeCloseTo(NAME_SIZE_MM);
   });
 
   it("moves the lines apart only when a letter of the name hangs below it", () => {

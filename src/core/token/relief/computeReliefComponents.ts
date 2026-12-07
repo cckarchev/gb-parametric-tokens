@@ -7,20 +7,15 @@ import {
 } from "../mesh/reliefComponent";
 import { computeBaseOutlineContours } from "../preview/computeBaseOutlineContours";
 import type { PrintProfile, TokenSpec } from "../types";
+import type { ComponentFailure } from "../validation/componentFailure";
 import { validateLayoutGeometry } from "../validation/validateLayoutGeometry";
-import {
-  type ComponentFailure,
-  validateMinStrokeWidth,
-} from "../validation/validateMinStrokeWidth";
+import { validateMinStrokeWidth } from "../validation/validateMinStrokeWidth";
 import { computeArcReliefComponents } from "./computeArcReliefComponents";
 import { computeDiscReliefComponents } from "./computeDiscReliefComponents";
-import type {
-  LoadIconSource,
-  LoadIconSourceResult,
-} from "./computeReliefComponentsShared";
+import type { LoadIconSource } from "./computeReliefComponentsShared";
 import { computeRingReliefComponents } from "./computeRingReliefComponents";
 
-export type { LoadIconSource, LoadIconSourceResult };
+export type { LoadIconSource };
 
 export type ComputeReliefComponentsResult = {
   reliefComponents: ReliefComponent[];
@@ -29,18 +24,16 @@ export type ComputeReliefComponentsResult = {
   // always lose a detail at this size: whoever prints decides.
   valid: boolean;
   componentFailures: ComponentFailure[];
-  warnings: string[];
 };
 
 // The one signature every layout arm implements. Having it named is what lets
 // the dispatch below pick an arm and call it once, instead of repeating the
-// same five arguments per branch.
+// same four arguments per branch.
 type ComputeLayoutComponents = (
   spec: TokenSpec,
   font: Font,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
 ) => Promise<ReliefComponent[]>;
 
 // Only a disc can carry the ring layout; everything else is an arc, whose text
@@ -114,15 +107,12 @@ export const computeReliefComponents = async (
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
 ): Promise<ComputeReliefComponentsResult> => {
-  const warnings: string[] = [];
-
   const computeLayoutComponents = selectLayoutComputation(spec);
   const reliefComponents = await computeLayoutComponents(
     spec,
     font,
     printProfile,
     loadIconSource,
-    warnings,
   );
 
   const strokeFailures = await strokeWidthFailures(
@@ -154,6 +144,5 @@ export const computeReliefComponents = async (
     reliefComponents,
     valid: componentFailures.length === 0,
     componentFailures,
-    warnings,
   };
 };

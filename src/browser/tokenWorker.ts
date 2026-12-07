@@ -47,7 +47,6 @@ export type PreviewItem = Pick<
   shape: ShapeSpec;
   baseContours: Vec2[][];
   reliefComponents: ReliefComponent[];
-  warnings: string[];
   valid: boolean;
   reason: string;
 };
@@ -68,13 +67,13 @@ export type ExportRequest = {
 export type ExportFailureItem = Pick<TokenItem, "id" | "label"> & {
   reason: string;
 };
-export type ExportSuccess = {
+type ExportSuccess = {
   kind: "export";
   requestId: number;
   status: "ok";
   archive: Uint8Array;
 };
-export type ExportFailure = {
+type ExportFailure = {
   kind: "export";
   requestId: number;
   status: "failed";
@@ -82,7 +81,7 @@ export type ExportFailure = {
 };
 export type ExportResponse = ExportSuccess | ExportFailure;
 
-export type WorkerErrorResponse = {
+type WorkerErrorResponse = {
   kind: "error";
   requestId: number;
   message: string;
@@ -157,7 +156,6 @@ export const handlePreview = async (
         shape: item.spec.shape,
         baseContours,
         reliefComponents: result.reliefComponents,
-        warnings: result.warnings,
         copies: item.copies,
         valid: result.valid,
         reason: describeTokenFailures(item.name, result.componentFailures),

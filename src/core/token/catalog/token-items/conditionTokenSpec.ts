@@ -1,9 +1,11 @@
 import type { TokenSpec } from "../../types";
 import type { CatalogCondition } from "../catalogTypes";
 import type { SharedConfig } from "./tokenItem";
-import { buildIconSpec, sharedTokenFields } from "./tokenSpecParts";
-
-const DEFAULT_CONDITION_ICON_SCALE_MULTIPLIER = 1;
+import {
+  buildIconSpec,
+  DEFAULT_ICON_SCALE,
+  sharedTokenFields,
+} from "./tokenSpecParts";
 
 // Icon only, no name: each condition's icon is recognizable on its own, so the
 // whole disc goes to the icon. Goal Influence's diameter rather than the
@@ -12,8 +14,7 @@ export const buildConditionTokenSpec = (
   condition: CatalogCondition,
   sharedConfig: SharedConfig,
 ): TokenSpec => {
-  const iconScaleMultiplier =
-    condition.iconScale ?? DEFAULT_CONDITION_ICON_SCALE_MULTIPLIER;
+  const iconScaleMultiplier = condition.iconScale ?? DEFAULT_ICON_SCALE;
   // condition.iconScale's default (0.72) sits below the crest scale on purpose:
   // these icons fill their own square, so a box fit pushes their corners past
   // the rim. With each condition's own multiplier, 0.72 leaves every icon about

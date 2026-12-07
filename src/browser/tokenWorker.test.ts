@@ -127,11 +127,9 @@ describe("resource loading", () => {
 
 type ReliefResult = Awaited<ReturnType<typeof computeReliefComponents>>;
 
-// A token whose relief is clean: nothing to warn about, nothing blocking its
-// export.
+// A token whose relief is clean: nothing to warn about.
 const CLEAN_RELIEF: ReliefResult = {
   reliefComponents: [],
-  warnings: [],
   valid: true,
   componentFailures: [],
 };
@@ -153,9 +151,9 @@ const exportRequest = (items: TokenItem[]): ExportRequest => ({
   tiltForSupports: false,
 });
 
-// Two preview fixtures: a grouped token that passes with a warning, and an
-// ungrouped one whose text is too thin.
-const GROUPED_WARNED_PREVIEW = {
+// Two preview fixtures: a grouped token that passes, and an ungrouped one whose
+// text is too thin.
+const GROUPED_PREVIEW = {
   item: {
     id: "a",
     label: "Tapper: Token A",
@@ -169,7 +167,6 @@ const GROUPED_WARNED_PREVIEW = {
     reliefComponents: [
       { source: { kind: "decoration" as const }, contours: [[[0, 0]]] },
     ],
-    warnings: ["warn-a"],
   } satisfies ReliefResult,
   baseContours: [[[-1, -1]]] satisfies Vec2[][],
 };
@@ -199,7 +196,7 @@ const THIN_TEXT_PREVIEW = {
   baseContours: [[[-2, -2]]] satisfies Vec2[][],
 };
 
-type PreviewFixture = typeof GROUPED_WARNED_PREVIEW | typeof THIN_TEXT_PREVIEW;
+type PreviewFixture = typeof GROUPED_PREVIEW | typeof THIN_TEXT_PREVIEW;
 
 // The preview result a fixture's token should come back as.
 const previewResult = (
@@ -213,7 +210,6 @@ const previewResult = (
   shape: discSpec.shape,
   baseContours,
   reliefComponents: relief.reliefComponents,
-  warnings: relief.warnings,
   copies: item.copies,
   valid: relief.valid,
   reason,
@@ -253,25 +249,25 @@ describe("handlePreview", () => {
     ]);
   });
 
-  it("returns one result per item, with its outline, relief, warnings and failure reason", async () => {
+  it("returns one result per item, with its outline, relief and failure reason", async () => {
     vi.mocked(computeReliefComponents)
-      .mockResolvedValueOnce(GROUPED_WARNED_PREVIEW.relief)
+      .mockResolvedValueOnce(GROUPED_PREVIEW.relief)
       .mockResolvedValueOnce(THIN_TEXT_PREVIEW.relief);
     vi.mocked(computeBaseOutlineContours)
-      .mockResolvedValueOnce(GROUPED_WARNED_PREVIEW.baseContours)
+      .mockResolvedValueOnce(GROUPED_PREVIEW.baseContours)
       .mockResolvedValueOnce(THIN_TEXT_PREVIEW.baseContours as Vec2[][]);
 
     const request: PreviewRequest = {
       kind: "preview",
       requestId: 7,
-      items: [GROUPED_WARNED_PREVIEW.item, THIN_TEXT_PREVIEW.item],
+      items: [GROUPED_PREVIEW.item, THIN_TEXT_PREVIEW.item],
     };
 
     const response = await handlePreview(request);
 
     expect(response.requestId).toBe(request.requestId);
     expect(response.results).toEqual([
-      previewResult(GROUPED_WARNED_PREVIEW, ""),
+      previewResult(GROUPED_PREVIEW, ""),
       previewResult(
         THIN_TEXT_PREVIEW,
         "1 of 1 detail too thin to print at this size.",

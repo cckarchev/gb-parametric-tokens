@@ -23,7 +23,7 @@ const DEFAULT_GOAL_INFLUENCE_SHAPE: DiscShapeSpec = {
 const DEFAULT_NAME_SIZE_MM = 5;
 const DEFAULT_EFFECT_SIZE_MM = 3.5;
 // A lone name only grows as far as the crests allow: a long one is shrunk to
-// fit between them (see computeArcReliefComponents.ts), so this mostly enlarges
+// fit between them (see relief/arcTextLayout.ts), so this mostly enlarges
 // short and medium names.
 const DEFAULT_SINGLE_LINE_NAME_SIZE_MM = 6;
 

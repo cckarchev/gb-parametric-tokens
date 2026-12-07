@@ -72,12 +72,12 @@ export type AoeTemplateVariant = "ring" | "compactDisc" | "crowfoot";
 
 // Tuning the Advanced settings panel edits. Scales are fractions (0.55 shows as
 // 55 %), lengths are mm.
-export type DiscTokenTuning = {
+type DiscTokenTuning = {
   // Generics and Influence; Momentum has no crest.
   crestScale: number;
 };
 
-export type CharacterTokenTuning = {
+type CharacterTokenTuning = {
   crestScale: number;
   // Applied only with balanceTwoLineSizes on and a second line shown.
   balanceNameScale: number;
@@ -90,7 +90,7 @@ export type CharacterTokenTuning = {
 };
 
 // Goal Influence and every effect with layout "ring" (see ringTokenSpec.ts).
-export type RingBadgeTuning = {
+type RingBadgeTuning = {
   textSizeMm: number;
   // From the rim to the outer edge of the text's ink (see ringTextRadii.ts).
   textInsetMm: number;
@@ -115,7 +115,7 @@ export type RimRingTuning = {
   ringWidthMm: number;
 };
 
-export type MomentumTuning = RimRingTuning & {
+type MomentumTuning = RimRingTuning & {
   textSizeMm: number;
   fontId: string;
 };
@@ -125,7 +125,7 @@ export type MarkerTuning = RimRingTuning & {
   ringEnabled: boolean;
 };
 
-export type ConditionTuning = {
+type ConditionTuning = {
   iconScale: number;
 };
 

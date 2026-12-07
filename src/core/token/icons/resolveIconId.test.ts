@@ -28,18 +28,18 @@ describe("resolveIconId", () => {
   it("returns the iconId unchanged when it exists in the manifest", () => {
     const result = resolveIconId("Alchemists", manifest, "blank");
 
-    expect(result).toEqual({ resolvedId: "Alchemists", substituted: false });
+    expect(result).toBe("Alchemists");
   });
 
   it("substitutes the fallback id when the iconId is not in the manifest", () => {
     const result = resolveIconId("Farmers2", manifest, "blank");
 
-    expect(result).toEqual({ resolvedId: "blank", substituted: true });
+    expect(result).toBe("blank");
   });
 
   it("returns the fallback id even when the fallback itself is not in the manifest", () => {
     const result = resolveIconId("missing", [], "blank");
 
-    expect(result).toEqual({ resolvedId: "blank", substituted: true });
+    expect(result).toBe("blank");
   });
 });

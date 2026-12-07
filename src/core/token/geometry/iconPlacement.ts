@@ -54,7 +54,38 @@ const computeCircleFitScale = (
   return (Math.sqrt(discriminant) - projection) / pointLengthSquared;
 };
 
+// The raw artwork's scale factor that puts its farthest point on the circle.
+const computeReachScaleFactor = (
+  contours: Vec2[][],
+  center: Vec2,
+  offsetMm: Vec2,
+  radiusMm: number,
+): number =>
+  Math.min(
+    ...contours.flatMap((contour) =>
+      contour.map(([x, y]) =>
+        computeCircleFitScale(
+          [x - center[0], y - center[1]],
+          offsetMm,
+          radiusMm,
+        ),
+      ),
+    ),
+  );
+
 const NO_ENLARGEMENT = 1;
+
+// How much bigger than asked an icon is drawn to come close to the rim (see
+// RimReach). fullSizeScaleFactor is the raw artwork's at scale 1.
+const computeEnlargement = (
+  { referenceScale }: RimReach,
+  fullSizeScaleFactor: number,
+  reachScaleFactor: number,
+): number =>
+  Math.max(
+    NO_ENLARGEMENT,
+    reachScaleFactor / (fullSizeScaleFactor * referenceScale),
+  );
 
 export const placeIcon = (
   contours: Vec2[][],
@@ -78,36 +109,28 @@ export const placeIcon = (
     rimReach,
   } = options;
 
-  // The raw artwork's scale factor that puts its farthest point on the circle.
-  const computeReachScaleFactor = (radiusMm: number): number =>
-    Math.min(
-      ...flipped.flatMap((contour) =>
-        contour.map(([x, y]) =>
-          computeCircleFitScale(
-            [x - center[0], y - center[1]],
-            offsetMm,
-            radiusMm,
-          ),
+  const fullSizeScaleFactor = options.targetDiameterMm / largestDimension;
+  const enlargement = rimReach
+    ? computeEnlargement(
+        rimReach,
+        fullSizeScaleFactor,
+        computeReachScaleFactor(
+          flipped,
+          center,
+          offsetMm,
+          options.targetDiameterMm / 2 - rimReach.insetMm,
         ),
-      ),
-    );
-
-  const computeEnlargement = ({ referenceScale, insetMm }: RimReach) => {
-    const referenceScaleFactor =
-      (options.targetDiameterMm * referenceScale) / largestDimension;
-    const reachScaleFactor = computeReachScaleFactor(
-      options.targetDiameterMm / 2 - insetMm,
-    );
-
-    return Math.max(NO_ENLARGEMENT, reachScaleFactor / referenceScaleFactor);
-  };
-
-  const enlargement = rimReach ? computeEnlargement(rimReach) : NO_ENLARGEMENT;
-  const boxFitScaleFactor =
-    (options.targetDiameterMm * options.scale * enlargement) / largestDimension;
+      )
+    : NO_ENLARGEMENT;
+  const boxFitScaleFactor = fullSizeScaleFactor * options.scale * enlargement;
   // Not multiplied by options.scale: the limit is the physical circle, whatever
   // size the icon was asked to be.
-  const circleFitScaleFactor = computeReachScaleFactor(limitDiameterMm / 2);
+  const circleFitScaleFactor = computeReachScaleFactor(
+    flipped,
+    center,
+    offsetMm,
+    limitDiameterMm / 2,
+  );
 
   const overflowsCircle =
     circleFitScaleFactor < boxFitScaleFactor - OVERFLOW_EPSILON;

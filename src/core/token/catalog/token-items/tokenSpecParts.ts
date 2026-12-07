@@ -7,6 +7,9 @@ import type {
 } from "../../types";
 import type { RimRingTuning, SharedConfig } from "./tokenItem";
 
+// For a catalog entry that sets no iconScale of its own.
+export const DEFAULT_ICON_SCALE = 1;
+
 // Every icon a guild token wears is built here, so iconOverflowBehavior is
 // applied in one place.
 export const buildIconSpec = (

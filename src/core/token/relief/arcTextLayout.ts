@@ -8,11 +8,7 @@ import {
   computeSweepDeg,
 } from "../geometry/studPlacement";
 import { autoFitLine, splitAtMiddleWhitespace } from "../text/autoFit";
-import {
-  estimateAscentMm,
-  type InkExtent,
-  measureInkExtent,
-} from "../text/glyphMetrics";
+import { estimateAscentMm, measureInkExtent } from "../text/glyphMetrics";
 import type {
   ArcShapeSpec,
   LineSpec,
@@ -20,6 +16,11 @@ import type {
   TokenSpec,
   Vec2,
 } from "../types";
+import {
+  computeBandScale,
+  computeLineRadiiMm,
+  type LineHeight,
+} from "./arcLineRadii";
 
 // How much bigger a name must get to be worth wrapping in two lines.
 const MIN_WRAP_GAIN = 1.15;
@@ -27,75 +28,6 @@ const STUD_TEXT_CLEARANCE_DEG = 6;
 // Gap kept between a line of text and the crest beside it, so a long name
 // shrinks before it touches one.
 const CREST_TEXT_CLEARANCE_MM = 0.3;
-
-// A fixed gap, not proportional to the band width, tuned for the default arc
-// shape and text sizes. Remeasure if either changes.
-const TWO_LINE_GAP_MM = 0.5;
-// Gap kept between a letter that hangs from the outer line and the tallest one
-// below it.
-const DESCENT_GAP_MM = 0.2;
-// Two lines too tall to keep this far from both edges shrink until they do.
-const MIN_EDGE_MARGIN_MM = 0.25;
-
-type LineHeight = { capAscentMm: number; ink: InkExtent };
-
-const computeBaselineGapMm = (
-  outerLine: LineHeight,
-  innerLine: LineHeight,
-): number =>
-  Math.max(
-    innerLine.capAscentMm + TWO_LINE_GAP_MM,
-    innerLine.ink.ascentMm + DESCENT_GAP_MM + outerLine.ink.descentMm,
-  );
-
-const computePairHeightMm = (
-  outerLine: LineHeight,
-  innerLine: LineHeight,
-): number =>
-  outerLine.ink.ascentMm +
-  computeBaselineGapMm(outerLine, innerLine) +
-  innerLine.ink.descentMm;
-
-// Baseline radius of each line on the ribbon.
-// - One line: its capitals centered on the band.
-// - Two lines: far enough apart for their letters not to touch, with equal
-//   margins from the ink to the inner and outer edges.
-const computeLineRadiiMm = (
-  innerRadiusMm: number,
-  bandWidthMm: number,
-  lines: LineHeight[],
-): number[] => {
-  if (lines.length !== 2) {
-    const midRadiusMm = innerRadiusMm + bandWidthMm / 2;
-
-    return lines.map(({ capAscentMm }) => midRadiusMm - capAscentMm / 2);
-  }
-
-  const [outerLine, innerLine] = lines;
-  const marginMm =
-    (bandWidthMm - computePairHeightMm(outerLine, innerLine)) / 2;
-  const innerLineRadiusMm = innerRadiusMm + marginMm + innerLine.ink.descentMm;
-
-  return [
-    innerLineRadiusMm + computeBaselineGapMm(outerLine, innerLine),
-    innerLineRadiusMm,
-  ];
-};
-
-// How much two lines must shrink to fit across the band, 1 when they do. The
-// gaps are taken to shrink too, which leaves the lines a hair closer to the
-// edges than MIN_EDGE_MARGIN_MM.
-const computeBandScale = (bandWidthMm: number, lines: LineHeight[]): number => {
-  const roomMm = bandWidthMm - 2 * MIN_EDGE_MARGIN_MM;
-
-  if (lines.length !== 2 || roomMm <= 0) {
-    return 1;
-  }
-
-  const [outerLine, innerLine] = lines;
-
-  return Math.min(1, roomMm / computePairHeightMm(outerLine, innerLine));
-};
 
 // What laying out an arc token's text lines needs.
 export type ArcTextContext = {

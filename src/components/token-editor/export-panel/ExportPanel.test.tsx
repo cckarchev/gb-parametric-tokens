@@ -94,14 +94,14 @@ describe("ExportPanel", () => {
         {
           id: "a",
           label: "Token A",
-          reason: "Fails the minimum stroke width check.",
+          reason: "Invalid mesh (status: NotManifold).",
         },
         { id: "b", label: "Token B", reason: "Invalid mesh (status: Error)." },
       ],
     });
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Token A: Fails the minimum stroke width check.",
+      "Token A: Invalid mesh (status: NotManifold).",
     );
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Token B: Invalid mesh (status: Error).",

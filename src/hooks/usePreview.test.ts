@@ -71,7 +71,6 @@ const STALE_PREVIEW_ITEM: PreviewItem = {
   shape: sharedConfig.arcShape,
   baseContours: [],
   reliefComponents: [],
-  warnings: [],
   valid: true,
   reason: "",
 };

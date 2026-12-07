@@ -26,7 +26,6 @@ const studIconComponents = (
   shape: ArcShapeSpec,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
 ): Promise<ReliefComponent[]> => {
   const studPlacements = computeStudPlacements(shape, CENTER_ANGLE_DEG);
 
@@ -49,7 +48,6 @@ const studIconComponents = (
           studPlacement.position,
           printProfile,
           loadIconSource,
-          warnings,
           rotationDeg,
         );
       }),
@@ -89,7 +87,6 @@ export const computeArcReliefComponents = async (
   font: Font,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
 ): Promise<ReliefComponent[]> => {
   const shape = spec.shape;
 
@@ -103,7 +100,6 @@ export const computeArcReliefComponents = async (
     shape,
     printProfile,
     loadIconSource,
-    warnings,
   );
 
   const crestContours = iconComponents.flatMap(
