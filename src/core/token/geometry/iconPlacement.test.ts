@@ -58,6 +58,41 @@ describe("placeIcon", () => {
   });
 });
 
+describe("placeIcon reaching for the rim", () => {
+  const RimInsetMm = 0.5;
+  const ReferenceScale = 0.5;
+  const ReachedRadiusMm = TARGET_RADIUS_MM - RimInsetMm;
+
+  const maxRadiusMm = (scale: number, referenceScale: number): number => {
+    const { contours } = placeIcon(SOLID_SQUARE, {
+      targetDiameterMm: TARGET_DIAMETER_MM,
+      scale,
+      constrainToCircle: false,
+      rimReach: { referenceScale, insetMm: RimInsetMm },
+    });
+
+    return Math.max(...contours.flat().map(([x, y]) => Math.hypot(x, y)));
+  };
+
+  it("enlarges an icon that stops short of the inset until it gets there", () => {
+    expect(maxRadiusMm(ReferenceScale, ReferenceScale)).toBeCloseTo(
+      ReachedRadiusMm,
+    );
+  });
+
+  it("keeps following the asked scale, in proportion to the reference", () => {
+    expect(maxRadiusMm(ReferenceScale / 2, ReferenceScale)).toBeCloseTo(
+      ReachedRadiusMm / 2,
+    );
+  });
+
+  it("leaves alone an icon that already reaches further", () => {
+    const cornerRadiusMm = TARGET_RADIUS_MM * Math.SQRT2;
+
+    expect(maxRadiusMm(1, 1)).toBeCloseTo(cornerRadiusMm);
+  });
+});
+
 describe("placeIcon constrained to its circle", () => {
   it("shrinks further than the box fit when constrainToCircle is on and the icon's own corners would poke past the target circle", () => {
     const { contours, overflowsCircle } = placeIcon(SOLID_SQUARE, {

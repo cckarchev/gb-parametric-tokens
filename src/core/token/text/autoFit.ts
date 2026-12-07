@@ -15,9 +15,8 @@ const TRUNCATION_MARKER = "…";
 type AutoFitLineInput = {
   text: string;
   sizeMm: number;
-  // Tried on one line, at its own scale floor, before the text is split (see
-  // LineSpec).
-  fallbackSizeMm?: number;
+  // See LineSpec.
+  longTextSizeMm?: number;
   radiusMm: number;
   availableSweepDeg: number;
 };
@@ -112,7 +111,7 @@ const truncateToFit = (
   };
 };
 
-const splitAtMiddleWhitespace = (
+export const splitAtMiddleWhitespace = (
   text: string,
 ): [string, string] | undefined => {
   const middleIndex = text.length / 2;
@@ -156,26 +155,6 @@ const buildFitContext = (
   return { font, sizeMm, availableSweepDeg, fitPolicy, effectiveMinScale };
 };
 
-// The first context that fits the text whole on its own line, or undefined when
-// none does.
-const wholeLineFit = (
-  contexts: FitContext[],
-  input: AutoFitLineInput,
-): AutoFitResult | undefined => {
-  for (const context of contexts) {
-    const fit = fitSingleLine(context, input.text, input.radiusMm);
-
-    if (fit.fits) {
-      return {
-        lines: [toOutputLine(context, input.text, fit, input.radiusMm)],
-        truncated: false,
-      };
-    }
-  }
-
-  return undefined;
-};
-
 // The two halves on lines either side of the line's radius, each truncated when
 // it won't fit.
 const splitLineFit = (
@@ -208,6 +187,20 @@ const splitLineFit = (
   };
 };
 
+// A split moves the halves far off the line's radius, so long text shrinks
+// further on one line first, even past the print profile's floor: a thin stroke
+// is reported and may still print, text off the token can't.
+const computeWholeLineMinScale = (
+  { sizeMm, fitPolicy, effectiveMinScale }: FitContext,
+  longTextSizeMm: number | undefined,
+): number => {
+  if (longTextSizeMm === undefined) {
+    return effectiveMinScale;
+  }
+
+  return fitPolicy.minScale * Math.min(1, longTextSizeMm / sizeMm);
+};
+
 export const autoFitLine = (
   font: Font,
   input: AutoFitLineInput,
@@ -221,27 +214,28 @@ export const autoFitLine = (
     fitPolicy,
     printProfile,
   );
-  const fallbackContext =
-    input.fallbackSizeMm === undefined
-      ? undefined
-      : buildFitContext(
-          font,
-          input.fallbackSizeMm,
-          input.availableSweepDeg,
-          fitPolicy,
-          printProfile,
-        );
+  const wholeLineContext: FitContext = {
+    ...context,
+    effectiveMinScale: computeWholeLineMinScale(context, input.longTextSizeMm),
+  };
+  const wholeLineFit = fitSingleLine(
+    wholeLineContext,
+    input.text,
+    input.radiusMm,
+  );
 
-  // The preferred size first, then the fallback, both on one line: a split
-  // moves the halves far off the line's radius, so any whole-line fit beats it.
-  const wholeLineContexts = fallbackContext
-    ? [context, fallbackContext]
-    : [context];
-
-  const wholeLine = wholeLineFit(wholeLineContexts, input);
-
-  if (wholeLine) {
-    return wholeLine;
+  if (wholeLineFit.fits) {
+    return {
+      lines: [
+        toOutputLine(
+          wholeLineContext,
+          input.text,
+          wholeLineFit,
+          input.radiusMm,
+        ),
+      ],
+      truncated: false,
+    };
   }
 
   const split = fitPolicy.allowTwoLines

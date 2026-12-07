@@ -1,5 +1,6 @@
 import { useTokenGenerator } from "@/hooks/useTokenGenerator";
 
+import { EditorLayout } from "./editor-layout/EditorLayout";
 import { ExportPanel } from "./export-panel/ExportPanel";
 import { GuildSelector } from "./guild-selector/GuildSelector";
 import { SelectionLists } from "./SelectionLists";
@@ -25,52 +26,50 @@ export const TokenEditor = () => {
 
   return (
     <div className={styles.page}>
-      <div className={styles.layout}>
-        <div className={styles.previewColumn}>
-          {generator.catalog && (
+      <EditorLayout
+        preview={
+          generator.catalog && (
             <TokenPreview
               items={generator.previewItems}
               isPreviewing={generator.isPreviewing}
               colorGroups={generator.sharedConfig.colorGroups}
             />
-          )}
-        </div>
+          )
+        }
+      >
+        {generator.catalogStatus === "error" && (
+          <p>Failed to load catalog: {generator.catalogError}</p>
+        )}
 
-        <div className={styles.formColumn}>
-          {generator.catalogStatus === "error" && (
-            <p>Failed to load catalog: {generator.catalogError}</p>
-          )}
+        {generator.catalog && (
+          <>
+            <SelectionLists
+              catalog={generator.catalog}
+              selection={generator.selection}
+              setSelection={generator.setSelection}
+            />
 
-          {generator.catalog && (
-            <>
-              <SelectionLists
-                catalog={generator.catalog}
-                selection={generator.selection}
-                setSelection={generator.setSelection}
-              />
+            <TokenConfigEditor
+              sharedConfig={generator.sharedConfig}
+              onChange={generator.setSharedConfig}
+              onExportSettings={generator.exportSettingsJson}
+              onImportSettings={generator.importSettingsJson}
+              importSettingsError={generator.importSettingsError}
+            />
 
-              <TokenConfigEditor
-                sharedConfig={generator.sharedConfig}
-                onChange={generator.setSharedConfig}
-                onExportSettings={generator.exportSettingsJson}
-                onImportSettings={generator.importSettingsJson}
-                importSettingsError={generator.importSettingsError}
-              />
-
-              <ExportPanel
-                isExporting={generator.isExporting}
-                exportError={generator.exportError}
-                exportFailures={generator.exportFailures}
-                onExport={generator.exportThreeMf}
-                isPreviewing={generator.isPreviewing}
-                validCount={generator.validCount}
-                invalidCount={generator.invalidCount}
-                invalidItems={generator.invalidPreviewItems}
-              />
-            </>
-          )}
-        </div>
-      </div>
+            <ExportPanel
+              exportingFormat={generator.exportingFormat}
+              exportError={generator.exportError}
+              exportFailures={generator.exportFailures}
+              onExport={generator.exportTokens}
+              isPreviewing={generator.isPreviewing}
+              validCount={generator.validCount}
+              invalidCount={generator.invalidCount}
+              invalidItems={generator.invalidPreviewItems}
+            />
+          </>
+        )}
+      </EditorLayout>
     </div>
   );
 };

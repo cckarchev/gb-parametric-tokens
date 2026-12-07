@@ -7,6 +7,9 @@ import type {
 } from "../../types";
 import type { RimRingTuning, SharedConfig } from "./tokenItem";
 
+// For a catalog entry that sets no iconScale of its own.
+export const DEFAULT_ICON_SCALE = 1;
+
 // Every icon a guild token wears is built here, so iconOverflowBehavior is
 // applied in one place.
 export const buildIconSpec = (
@@ -23,6 +26,21 @@ export const buildIconSpec = (
     ? {}
     : { overflowBehavior: sharedConfig.iconOverflowBehavior }),
 });
+
+// Between a crest alone on its disc and the rim.
+const CREST_RIM_INSET_MM = 0.5;
+
+// For a disc that is all crest: one with room to spare is enlarged toward the
+// rim. referenceScale is the crest's default scale, so the crest size setting
+// keeps working from there.
+export const withCrestNearRim = (
+  spec: TokenSpec,
+  referenceScale: number,
+): TokenSpec => {
+  const rimReach = { referenceScale, insetMm: CREST_RIM_INSET_MM };
+
+  return { ...spec, icons: spec.icons.map((icon) => ({ ...icon, rimReach })) };
+};
 
 // A thin border ring whose outer edge sits ringInsetMm in from the rim. The
 // ring decoration's radiusMm is its centerline, hence the half width.

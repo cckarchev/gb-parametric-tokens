@@ -61,8 +61,11 @@ describe("DEFAULT_SHARED_CONFIG", () => {
   it("carries the tuning defaults next to the existing fields", () => {
     expect(DEFAULT_SHARED_CONFIG.aoe).toEqual(DEFAULT_TOKEN_TUNING.aoe);
     expect(DEFAULT_SHARED_CONFIG).toMatchObject({
-      nameSizeMm: 3,
-      effectSizeMm: 1.9,
+      nameSizeMm: 5,
+      effectSizeMm: 3.5,
+      arcShape: { ribbonWidthMm: 8 },
+      characterToken: { singleLineNameSizeMm: 6 },
+      style: { baseThicknessMm: 3 },
     });
     expect(DEFAULT_SHARED_CONFIG.goalInfluenceShape).toEqual({
       type: "disc",

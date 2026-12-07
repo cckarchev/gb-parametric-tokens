@@ -87,6 +87,9 @@ const blacksmithsCatalog: GuildCatalog = {
 
 const commandingAuraText = resolveEffect("commandingAura").effect;
 
+const LONG_NAME_SIZE_MM = 3;
+const LONG_EFFECT_SIZE_MM = 1.9;
+
 describe("buildTokenItems", () => {
   it("includes only the character tokens listed in the selection", () => {
     const selection: TokenSelection = {
@@ -103,8 +106,18 @@ describe("buildTokenItems", () => {
     expect(items[0].copies).toBe(1);
     expect(items[0].spec.shape).toEqual(sharedConfig.arcShape);
     expect(items[0].spec.lines).toEqual([
-      { text: "Commanding Aura", sizeMm: 6, colorGroup: "text" },
-      { text: '4" Aura: +1 TAC +1 DMG', sizeMm: 4, colorGroup: "text" },
+      {
+        text: "Commanding Aura",
+        sizeMm: 6,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
+        colorGroup: "text",
+      },
+      {
+        text: '4" Aura: +1 TAC +1 DMG',
+        sizeMm: 4,
+        longTextSizeMm: LONG_EFFECT_SIZE_MM,
+        colorGroup: "text",
+      },
     ]);
   });
 
@@ -122,8 +135,18 @@ describe("buildTokenItems", () => {
     const items = buildTokenItems(catalog, selection, customConfig);
 
     expect(items[0].spec.lines).toEqual([
-      { text: "Commanding Aura", sizeMm: 8.5, colorGroup: "text" },
-      { text: commandingAuraText, sizeMm: 5, colorGroup: "text" },
+      {
+        text: "Commanding Aura",
+        sizeMm: 8.5,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
+        colorGroup: "text",
+      },
+      {
+        text: commandingAuraText,
+        sizeMm: 5,
+        longTextSizeMm: LONG_EFFECT_SIZE_MM,
+        colorGroup: "text",
+      },
     ]);
   });
 });
@@ -141,7 +164,7 @@ describe("buildTokenItems second line", () => {
       {
         text: "Goad",
         sizeMm: sharedConfig.characterToken.singleLineNameSizeMm,
-        fallbackSizeMm: sharedConfig.nameSizeMm,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
         colorGroup: "text",
       },
     ]);
@@ -163,7 +186,7 @@ describe("buildTokenItems second line", () => {
       {
         text: "Commanding Aura",
         sizeMm: sharedConfig.characterToken.singleLineNameSizeMm,
-        fallbackSizeMm: sharedConfig.nameSizeMm,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
         colorGroup: "text",
       },
     ]);
@@ -184,8 +207,20 @@ describe("buildTokenItems line sizes", () => {
     const items = buildTokenItems(catalog, selection, customConfig);
 
     expect(items[0].spec.lines).toEqual([
-      { text: "Commanding Aura", sizeMm: 5.4, colorGroup: "text" },
-      { text: commandingAuraText, sizeMm: 4.8, colorGroup: "text" },
+      {
+        text: "Commanding Aura",
+        sizeMm: 5.4,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
+        colorGroup: "text",
+      },
+      {
+        text: commandingAuraText,
+        sizeMm:
+          sharedConfig.effectSizeMm *
+          sharedConfig.characterToken.balanceEffectScale,
+        longTextSizeMm: LONG_EFFECT_SIZE_MM,
+        colorGroup: "text",
+      },
     ]);
   });
 
@@ -205,7 +240,7 @@ describe("buildTokenItems line sizes", () => {
       {
         text: "Goad",
         sizeMm: sharedConfig.characterToken.singleLineNameSizeMm,
-        fallbackSizeMm: sharedConfig.nameSizeMm,
+        longTextSizeMm: LONG_NAME_SIZE_MM,
         colorGroup: "text",
       },
     ]);
@@ -392,7 +427,13 @@ describe("buildTokenItems Influence and Momentum", () => {
     expect(items[0].copies).toBe(copies);
     expect(items[0].spec.lines).toEqual([]);
     expect(items[0].spec.icons).toEqual([
-      { iconId: "Brewers", side: "center", scale: 0.85, colorGroup: "text" },
+      {
+        iconId: "Brewers",
+        side: "center",
+        scale: 0.85,
+        colorGroup: "text",
+        rimReach: { referenceScale: 0.85, insetMm: 0.5 },
+      },
     ]);
   });
 
@@ -701,6 +742,7 @@ describe("buildTokenItems crest scale on Influence and AOE templates", () => {
         side: "center",
         scale: sharedConfig.discToken.crestScale * CATALOG_ICON_SCALE,
         colorGroup: "text",
+        rimReach: expect.any(Object),
       },
     ]);
   });

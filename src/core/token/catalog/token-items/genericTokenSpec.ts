@@ -2,9 +2,8 @@ import type { DiscShapeSpec, TokenSpec } from "../../types";
 import type { CatalogGenericToken } from "../catalogTypes";
 import { buildCrestDiscTokenSpec } from "./crestDiscTokenSpec";
 import type { MarkerTuning, SharedConfig } from "./tokenItem";
-import { buildRimRingDecoration } from "./tokenSpecParts";
+import { buildRimRingDecoration, DEFAULT_ICON_SCALE } from "./tokenSpecParts";
 
-const DEFAULT_ICON_SCALE = 1;
 // Between a marker's ring and the closest point of its icon.
 const RING_ICON_GAP_MM = 0.8;
 

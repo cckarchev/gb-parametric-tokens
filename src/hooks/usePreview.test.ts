@@ -2,6 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { PreviewItem } from "@/browser/tokenWorker";
 import type { GuildCatalog } from "@/core/token/catalog/catalogTypes";
 import { DEFAULT_SHARED_CONFIG } from "@/core/token/catalog/token-items/defaultSharedConfig";
 import type {
@@ -59,6 +60,19 @@ const baseSelection: TokenSelection = {
   goalInfluence: { enabled: false, copies: 1 },
   conditions: {},
   gamePlans: {},
+};
+
+const STALE_PREVIEW_ITEM: PreviewItem = {
+  id: "Tapper-0",
+  label: "Tapper: Commanding Aura",
+  group: "Tapper",
+  name: "Commanding Aura",
+  copies: 1,
+  shape: sharedConfig.arcShape,
+  baseContours: [],
+  reliefComponents: [],
+  valid: true,
+  reason: "",
 };
 
 const selectionWith = (characterTokenIds: string[]): TokenSelection => ({
@@ -156,6 +170,28 @@ describe("usePreview debounce window and failures", () => {
 
     rerender({ selection: baseSelection });
     expect(result.current.isPreviewing).toBe(false);
+  });
+
+  it("ignores a preview that arrives after the selection emptied out", () => {
+    const { result, rerender } = renderHook(
+      ({ selection }) => usePreview(catalog, selection, sharedConfig),
+      { initialProps: { selection: baseSelection } },
+    );
+    const worker = FakeWorker.instances[0];
+
+    rerender({ selection: selectionWith(["Tapper-0"]) });
+    const { requestId } = lastPostedRequest(worker);
+    rerender({ selection: baseSelection });
+
+    act(() => {
+      worker.emit({
+        kind: "preview",
+        requestId,
+        results: [STALE_PREVIEW_ITEM],
+      });
+    });
+
+    expect(result.current.previewItems).toEqual([]);
   });
 
   it("clears isPreviewing when the worker itself fails instead of leaving it stuck", () => {

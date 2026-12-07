@@ -4,19 +4,12 @@ import {
 } from "@/core/token/icons/iconManifest";
 import { resolveIconId } from "@/core/token/icons/resolveIconId";
 import { resolveIconPath } from "@/core/token/icons/resolveIconPath";
-import type {
-  LoadIconSource,
-  LoadIconSourceResult,
-} from "@/core/token/relief/computeReliefComponents";
+import type { LoadIconSource } from "@/core/token/relief/computeReliefComponents";
 
 export const createLoadIconSource =
   (manifest: ManifestEntry[]): LoadIconSource =>
-  async (iconId: string): Promise<LoadIconSourceResult> => {
-    const { resolvedId, substituted } = resolveIconId(
-      iconId,
-      manifest,
-      FALLBACK_ICON_ID,
-    );
+  async (iconId) => {
+    const resolvedId = resolveIconId(iconId, manifest, FALLBACK_ICON_ID);
     const resolvedEntry = manifest.find((entry) => entry.id === resolvedId);
     const iconPath = resolvedEntry
       ? resolveIconPath(resolvedEntry)
@@ -29,7 +22,5 @@ export const createLoadIconSource =
       );
     }
 
-    const svgSource = await response.text();
-
-    return { svgSource, resolvedId, substituted };
+    return response.text();
   };

@@ -28,7 +28,7 @@ export const RingBadgeSection = ({ sharedConfig, onChange }: SectionProps) => {
     <SectionPanel
       title="Goal Influence and ring badges"
       onReset={reset}
-      note="Leave both Goal Influence texts empty to print only the crest, at its size without text."
+      note="Without its text, Goal Influence prints only the crest, at its size without text."
     >
       <GoalInfluenceFields
         goalInfluence={goalInfluence}

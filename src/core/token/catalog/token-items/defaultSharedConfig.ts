@@ -18,15 +18,14 @@ const DEFAULT_GOAL_INFLUENCE_SHAPE: DiscShapeSpec = {
   type: "disc",
   diameterMm: 20,
 };
-// Measured against the real DEFAULT_ARC_SHAPE's 6mm band via the real pipeline
-// (computeReliefComponents): the largest sizes that fit a two-line label like
-// "Command" / "-2/-2 MOV" without truncating or overlapping the ribbon edges.
-const DEFAULT_NAME_SIZE_MM = 3;
-const DEFAULT_EFFECT_SIZE_MM = 1.9;
+// Together they fill DEFAULT_ARC_SHAPE's 8mm band, leaving about 0.8mm to each
+// edge. Text too long for them is shrunk (see characterTokenSpec.ts).
+const DEFAULT_NAME_SIZE_MM = 5;
+const DEFAULT_EFFECT_SIZE_MM = 3.5;
 // A lone name only grows as far as the crests allow: a long one is shrunk to
-// fit between them (see computeArcReliefComponents.ts), so this mostly enlarges
+// fit between them (see relief/arcTextLayout.ts), so this mostly enlarges
 // short and medium names.
-const DEFAULT_SINGLE_LINE_NAME_SIZE_MM = 3.5;
+const DEFAULT_SINGLE_LINE_NAME_SIZE_MM = 6;
 
 // Why each value is what it is lives next to where its builder uses it (for
 // example why the AOE band is 6mm).
@@ -35,7 +34,7 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
   characterToken: {
     crestScale: 0.85,
     balanceNameScale: 0.9,
-    balanceEffectScale: 1.2,
+    balanceEffectScale: 1.1,
     singleLineNameSizeMm: DEFAULT_SINGLE_LINE_NAME_SIZE_MM,
     fontId: DEFAULT_BODY_FONT_ID,
   },
@@ -46,6 +45,7 @@ export const DEFAULT_TOKEN_TUNING: TokenTuning = {
     fontId: DEFAULT_BODY_FONT_ID,
   },
   goalInfluence: {
+    textEnabled: true,
     topText: "Goal",
     bottomText: "Influence",
     noTextCrestScale: 0.85,
@@ -95,6 +95,7 @@ export const DEFAULT_SHARED_CONFIG: SharedConfig = {
   effectSizeMm: DEFAULT_EFFECT_SIZE_MM,
   showSecondLine: true,
   balanceTwoLineSizes: false,
+  wrapLongNames: false,
   iconOverflowBehavior: "grow",
   aoeTemplateVariant: "ring",
   tiltForSupports: false,

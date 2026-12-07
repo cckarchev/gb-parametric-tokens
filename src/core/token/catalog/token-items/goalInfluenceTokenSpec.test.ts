@@ -54,5 +54,20 @@ describe("buildGoalInfluenceTokenSpec", () => {
     expect(spec.icons[0].scale).toBeCloseTo(
       noTextCrestScale * GUILD_ICON_SCALE,
     );
+    // Measured from the default size, so the setting still makes it smaller or
+    // bigger.
+    expect(spec.icons[0].rimReach?.referenceScale).toBeCloseTo(
+      DEFAULT_SHARED_CONFIG.goalInfluence.noTextCrestScale * GUILD_ICON_SCALE,
+    );
+  });
+
+  it("prints only the crest, whatever the texts say, when the text is off", () => {
+    const spec = buildSpec({ textEnabled: false });
+
+    expect(spec).toEqual(buildSpec({ topText: "", bottomText: "" }));
+  });
+
+  it("doesn't take the crest to the rim while there is text around it", () => {
+    expect(buildSpec().icons[0].rimReach).toBeUndefined();
   });
 });

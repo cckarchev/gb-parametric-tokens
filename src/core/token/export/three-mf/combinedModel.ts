@@ -37,7 +37,7 @@ const copyName = (
 
   const copyNumber = copyIndex + 1;
 
-  return `${itemName} ${copyNumber}`;
+  return `${itemName}_${copyNumber}`;
 };
 
 // One <base> material per distinct colorGroupId, in first-seen order, with its

@@ -15,7 +15,6 @@ export const computeDiscReliefComponents = async (
   font: Font,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
 ): Promise<ReliefComponent[]> => {
   const shape = requireDiscShape(spec, "computeDiscReliefComponents");
   const targetDiameterMm = shape.diameterMm;
@@ -24,7 +23,6 @@ export const computeDiscReliefComponents = async (
     targetDiameterMm,
     printProfile,
     loadIconSource,
-    warnings,
   );
 
   const lineComponents: ReliefComponent[] = spec.lines.map((line) => ({

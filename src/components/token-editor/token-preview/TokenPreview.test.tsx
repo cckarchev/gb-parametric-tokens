@@ -51,7 +51,6 @@ describe("TokenPreview", () => {
       shape: arcShape,
       baseContours: [],
       reliefComponents: [],
-      warnings: [],
       valid: true,
       reason: "",
     };

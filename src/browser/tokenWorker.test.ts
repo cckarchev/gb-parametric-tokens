@@ -27,6 +27,9 @@ vi.mock("@/core/token/export/three-mf/combinedModel", () => ({
 vi.mock("@/core/token/export/three-mf/archive", () => ({
   buildThreeMfArchive: vi.fn(),
 }));
+vi.mock("@/core/token/export/stl/archive", () => ({
+  buildStlArchive: vi.fn(),
+}));
 
 vi.stubGlobal("self", { postMessage: vi.fn() });
 
@@ -48,6 +51,7 @@ const { buildCombinedThreeMfModel } = await import(
 const { buildThreeMfArchive } = await import(
   "@/core/token/export/three-mf/archive"
 );
+const { buildStlArchive } = await import("@/core/token/export/stl/archive");
 
 import type { TokenItem } from "@/core/token/catalog/token-items/tokenItem";
 import type { TokenPart } from "@/core/token/mesh/tokenPart";
@@ -89,6 +93,7 @@ beforeEach(() => {
   vi.mocked(computePlateLayout).mockReset();
   vi.mocked(buildCombinedThreeMfModel).mockReset();
   vi.mocked(buildThreeMfArchive).mockReset();
+  vi.mocked(buildStlArchive).mockReset();
 });
 
 describe("resource loading", () => {
@@ -122,13 +127,10 @@ describe("resource loading", () => {
 
 type ReliefResult = Awaited<ReturnType<typeof computeReliefComponents>>;
 
-// A token whose relief is clean: nothing to warn about, nothing blocking its
-// export.
+// A token whose relief is clean: nothing to warn about.
 const CLEAN_RELIEF: ReliefResult = {
   reliefComponents: [],
-  warnings: [],
   valid: true,
-  blocksExport: false,
   componentFailures: [],
 };
 
@@ -143,14 +145,15 @@ const TOKEN_A: TokenItem = {
 const exportRequest = (items: TokenItem[]): ExportRequest => ({
   kind: "export",
   requestId: 1,
+  format: "threeMf",
   items,
   colorGroups,
   tiltForSupports: false,
 });
 
-// Two preview fixtures: a grouped token that passes with a warning, and an
-// ungrouped one whose text is too thin.
-const GROUPED_WARNED_PREVIEW = {
+// Two preview fixtures: a grouped token that passes, and an ungrouped one whose
+// text is too thin.
+const GROUPED_PREVIEW = {
   item: {
     id: "a",
     label: "Tapper: Token A",
@@ -164,7 +167,6 @@ const GROUPED_WARNED_PREVIEW = {
     reliefComponents: [
       { source: { kind: "decoration" as const }, contours: [[[0, 0]]] },
     ],
-    warnings: ["warn-a"],
   } satisfies ReliefResult,
   baseContours: [[[-1, -1]]] satisfies Vec2[][],
 };
@@ -182,7 +184,6 @@ const THIN_TEXT_PREVIEW = {
       { source: { kind: "decoration" as const }, contours: [[[1, 1]]] },
     ],
     valid: false,
-    blocksExport: true,
     componentFailures: [
       {
         kind: "stroke-width" as const,
@@ -195,7 +196,7 @@ const THIN_TEXT_PREVIEW = {
   baseContours: [[[-2, -2]]] satisfies Vec2[][],
 };
 
-type PreviewFixture = typeof GROUPED_WARNED_PREVIEW | typeof THIN_TEXT_PREVIEW;
+type PreviewFixture = typeof GROUPED_PREVIEW | typeof THIN_TEXT_PREVIEW;
 
 // The preview result a fixture's token should come back as.
 const previewResult = (
@@ -209,7 +210,6 @@ const previewResult = (
   shape: discSpec.shape,
   baseContours,
   reliefComponents: relief.reliefComponents,
-  warnings: relief.warnings,
   copies: item.copies,
   valid: relief.valid,
   reason,
@@ -249,25 +249,25 @@ describe("handlePreview", () => {
     ]);
   });
 
-  it("returns one result per item, with its outline, relief, warnings and failure reason", async () => {
+  it("returns one result per item, with its outline, relief and failure reason", async () => {
     vi.mocked(computeReliefComponents)
-      .mockResolvedValueOnce(GROUPED_WARNED_PREVIEW.relief)
+      .mockResolvedValueOnce(GROUPED_PREVIEW.relief)
       .mockResolvedValueOnce(THIN_TEXT_PREVIEW.relief);
     vi.mocked(computeBaseOutlineContours)
-      .mockResolvedValueOnce(GROUPED_WARNED_PREVIEW.baseContours)
+      .mockResolvedValueOnce(GROUPED_PREVIEW.baseContours)
       .mockResolvedValueOnce(THIN_TEXT_PREVIEW.baseContours as Vec2[][]);
 
     const request: PreviewRequest = {
       kind: "preview",
       requestId: 7,
-      items: [GROUPED_WARNED_PREVIEW.item, THIN_TEXT_PREVIEW.item],
+      items: [GROUPED_PREVIEW.item, THIN_TEXT_PREVIEW.item],
     };
 
     const response = await handlePreview(request);
 
     expect(response.requestId).toBe(request.requestId);
     expect(response.results).toEqual([
-      previewResult(GROUPED_WARNED_PREVIEW, ""),
+      previewResult(GROUPED_PREVIEW, ""),
       previewResult(
         THIN_TEXT_PREVIEW,
         "1 of 1 detail too thin to print at this size.",
@@ -277,46 +277,16 @@ describe("handlePreview", () => {
 });
 
 describe("handleExport failures", () => {
-  it("collects a failure for a spec that fails the stroke-width validation", async () => {
+  it("still exports a token that needs attention", async () => {
     vi.mocked(computeReliefComponents).mockResolvedValue({
       ...CLEAN_RELIEF,
       valid: false,
-      blocksExport: true,
       componentFailures: [
         {
           kind: "stroke-width",
-          source: { kind: "text", text: "Token A" },
-          vanishedFeatureCount: 1,
-          featureCount: 1,
-        },
-      ],
-    });
-    vi.mocked(buildTokenParts).mockResolvedValue([fakePart("NoError")]);
-
-    const response = await handleExport(exportRequest([TOKEN_A]));
-
-    expect(response.status).toBe("failed");
-    if (response.status === "failed") {
-      expect(response.failures).toEqual([
-        {
-          id: "a",
-          label: "Token A",
-          reason: "1 of 1 detail too thin to print at this size.",
-        },
-      ]);
-    }
-    expect(computePlateLayout).not.toHaveBeenCalled();
-  });
-
-  it("still exports a token whose only failures are layout warnings", async () => {
-    vi.mocked(computeReliefComponents).mockResolvedValue({
-      ...CLEAN_RELIEF,
-      valid: false,
-      componentFailures: [
-        {
-          kind: "crest-over-text",
           source: { kind: "icon", iconId: "Brewers" },
-          textSource: { kind: "text", text: "Token A" },
+          vanishedFeatureCount: 1,
+          featureCount: 2,
         },
       ],
     });
@@ -389,8 +359,8 @@ describe("handleExport plate", () => {
     );
     expect(buildCombinedThreeMfModel).toHaveBeenCalledWith(
       [
-        { name: "Disc A", parts: [discPart], offsets: discOffsets },
-        { name: "Arc A", parts: [arcPart], offsets: arcOffsets },
+        { name: "Token-A", parts: [discPart], offsets: discOffsets },
+        { name: "Arc-A", parts: [arcPart], offsets: arcOffsets },
       ],
       colorGroups,
     );
@@ -401,6 +371,39 @@ describe("handleExport plate", () => {
       status: "ok",
       archive,
     });
+  });
+});
+
+describe("handleExport STL zip", () => {
+  it("packs each token once, with its safe name, copies and relief style", async () => {
+    const part = fakePart("NoError");
+    const archive = new Uint8Array([1]);
+    const item: TokenItem = {
+      ...TOKEN_A,
+      group: "Tapper",
+      name: "Commanding Aura",
+      copies: 3,
+    };
+
+    vi.mocked(computeReliefComponents).mockResolvedValue(CLEAN_RELIEF);
+    vi.mocked(buildTokenParts).mockResolvedValue([part]);
+    vi.mocked(buildStlArchive).mockReturnValue(archive);
+
+    const response = await handleExport({
+      ...exportRequest([item]),
+      format: "stlZip",
+    });
+
+    expect(buildStlArchive).toHaveBeenCalledWith([
+      {
+        name: "Tapper_Commanding-Aura",
+        parts: [part],
+        copies: item.copies,
+        relief: discSpec.style.relief,
+      },
+    ]);
+    expect(buildThreeMfArchive).not.toHaveBeenCalled();
+    expect(response).toMatchObject({ status: "ok", archive });
   });
 });
 

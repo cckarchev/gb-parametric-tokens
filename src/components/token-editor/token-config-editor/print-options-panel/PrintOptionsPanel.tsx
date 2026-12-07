@@ -57,6 +57,15 @@ export const PrintOptionsPanel = ({
         }
       />
 
+      <CheckboxField
+        label="Wrap long names"
+        checked={sharedConfig.wrapLongNames}
+        disabled={sharedConfig.showSecondLine}
+        onChange={(wrapLongNames) =>
+          onChange({ ...sharedConfig, wrapLongNames })
+        }
+      />
+
       <SelectField
         label="Icons that overflow their circle"
         value={sharedConfig.iconOverflowBehavior}

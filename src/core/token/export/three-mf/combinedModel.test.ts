@@ -90,7 +90,7 @@ describe("buildCombinedThreeMfModel copies and materials", () => {
   it("makes every copy its own numbered object, each with its own part ranges", async () => {
     const items: CombinedThreeMfItem[] = [
       {
-        name: "Knocked Down",
+        name: "Knocked-Down",
         parts: [await buildBoxPart("base")],
         offsets: [
           [0, 0],
@@ -107,19 +107,19 @@ describe("buildCombinedThreeMfModel copies and materials", () => {
     );
 
     expect(countOccurrences(modelXml, "<object ")).toBe(copyCount);
-    expect(modelXml).toContain('name="Knocked Down 1"');
-    expect(modelXml).toContain('name="Knocked Down 2"');
-    expect(modelXml).toContain('name="Knocked Down 3"');
+    expect(modelXml).toContain('name="Knocked-Down_1"');
+    expect(modelXml).toContain('name="Knocked-Down_2"');
+    expect(modelXml).toContain('name="Knocked-Down_3"');
     expect(countOccurrences(modelXml, "<item ")).toBe(copyCount);
     // The second copy's 2mm box sits 30mm to the right, baked into its own
     // vertices.
-    expect(modelXml).toContain('<object id="3" name="Knocked Down 2"');
+    expect(modelXml).toContain('<object id="3" name="Knocked-Down_2"');
     expect(modelXml).toContain('<vertex x="32" y="2" z="1"/>');
     expect(modelXml).not.toContain("transform=");
     expect(countOccurrences(prusaModelConfigXml, 'instances_count="1"')).toBe(
       copyCount,
     );
-    expect(prusaModelConfigXml).toContain('value="Knocked Down 3"');
+    expect(prusaModelConfigXml).toContain('value="Knocked-Down_3"');
   });
 
   it("deduplicates materials across tokens that share a colorGroupId", async () => {

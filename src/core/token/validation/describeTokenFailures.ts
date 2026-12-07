@@ -2,7 +2,7 @@ import {
   type ComponentFailure,
   describeComponentFailure,
   describeVanishedDetailCount,
-} from "./validateMinStrokeWidth";
+} from "./componentFailure";
 
 // One reason string for a whole token, one failing component per line
 // (ExportPanel and the contact sheet's tooltip both render \n as a line break).

@@ -26,21 +26,7 @@ import {
 // aren't incidentally exercising the icon-overflow check.
 const GENERIC_ICON_SVG = '<svg><path d="M5 0L10 5L5 10L0 5Z"/></svg>';
 
-const stubLoadIconSource: LoadIconSource = async (iconId) => {
-  if (iconId === "missing-icon") {
-    return {
-      svgSource: GENERIC_ICON_SVG,
-      resolvedId: "blank",
-      substituted: true,
-    };
-  }
-
-  return {
-    svgSource: GENERIC_ICON_SVG,
-    resolvedId: iconId,
-    substituted: false,
-  };
-};
+const stubLoadIconSource: LoadIconSource = async () => GENERIC_ICON_SVG;
 
 const printProfile = PRINT_PROFILES["fdm-04"];
 
@@ -103,11 +89,7 @@ const arcSpec = (overrides: Partial<TokenSpec> = {}): TokenSpec => ({
 });
 
 const squareIconSvg = '<svg><path d="M0 0L10 0L10 10L0 10Z"/></svg>';
-const loadSquareIcon: LoadIconSource = async (iconId) => ({
-  svgSource: squareIconSvg,
-  resolvedId: iconId,
-  substituted: false,
-});
+const loadSquareIcon: LoadIconSource = async () => squareIconSvg;
 
 const ringSpec = (overrides: Partial<TokenSpec> = {}): TokenSpec => ({
   version: 1,
@@ -167,7 +149,6 @@ describe("computeReliefComponents", () => {
     );
 
     expect(result.reliefComponents).toHaveLength(1);
-    expect(result.warnings).toEqual([]);
   });
 
   it("builds relief components for both center icons and lines together on a disc shape", async () => {
@@ -181,7 +162,6 @@ describe("computeReliefComponents", () => {
     );
 
     expect(result.reliefComponents).toHaveLength(2); // 1 center icon + 1 flat line
-    expect(result.warnings).toEqual([]);
   });
 
   it("builds a decoration component for a flat disc, not just a ring-layout one", async () => {
@@ -199,29 +179,10 @@ describe("computeReliefComponents", () => {
     );
 
     expect(result.reliefComponents).toHaveLength(2); // 1 line + 1 ring decoration
-    expect(result.warnings).toEqual([]);
   });
 });
 
-describe("computeReliefComponents missing icons and arc shapes", () => {
-  it("warns and substitutes when a disc icon is missing from the registry", async () => {
-    const font = loadTestFont();
-
-    const result = await computeReliefComponents(
-      discSpec({
-        icons: [{ iconId: "missing-icon", side: "center", scale: 0.7 }],
-      }),
-      font,
-      printProfile,
-      stubLoadIconSource,
-    );
-
-    expect(result.reliefComponents).toHaveLength(1);
-    expect(result.warnings).toEqual([
-      'Icon "missing-icon" not found, using fallback "blank".',
-    ]);
-  });
-
+describe("computeReliefComponents arc shapes", () => {
   it("builds relief components for both stud icons and every line on an arc shape", async () => {
     const font = loadTestFont();
 
@@ -234,7 +195,6 @@ describe("computeReliefComponents missing icons and arc shapes", () => {
 
     // The one line fits on a single arc row here.
     expect(result.reliefComponents).toHaveLength(STUD_ICON_COUNT + 1);
-    expect(result.warnings).toEqual([]);
   });
 });
 
@@ -245,11 +205,7 @@ describe("computeReliefComponents stud icon rotation", () => {
     // text, it should point away from the arc's center, on the same ray as its
     // stud.
     const apexUpTriangleSvg = '<svg><path d="M0 20L20 20L10 0Z"/></svg>';
-    const loadTriangleIcon: LoadIconSource = async (iconId) => ({
-      svgSource: apexUpTriangleSvg,
-      resolvedId: iconId,
-      substituted: false,
-    });
+    const loadTriangleIcon: LoadIconSource = async () => apexUpTriangleSvg;
     const shape = {
       type: "arc" as const,
       ribbonWidthMm: 15,
@@ -436,7 +392,7 @@ describe("computeReliefComponents centering after a shrink", () => {
 });
 
 describe("computeReliefComponents truncation and sources", () => {
-  it("warns when a line gets truncated to fit", async () => {
+  it("needs attention when a line gets truncated to fit", async () => {
     const font = loadTestFont();
     const longText =
       "This line of text is so extremely long that it cannot possibly fit on this arc " +
@@ -457,9 +413,11 @@ describe("computeReliefComponents truncation and sources", () => {
       stubLoadIconSource,
     );
 
-    expect(
-      result.warnings.some((warning) => warning.includes("truncated")),
-    ).toBe(true);
+    expect(result.valid).toBe(false);
+    expect(result.componentFailures).toContainEqual({
+      kind: "truncated-text",
+      source: { kind: "text", text: longText },
+    });
   });
 
   it("tags each relief component with its own origin (text, icon, or decoration)", async () => {
@@ -516,7 +474,6 @@ describe("computeReliefComponents stroke width", () => {
       kind: "stroke-width",
       source: { kind: "text", text: "l" },
     });
-    expect(result.blocksExport).toBe(true);
 
     if (failure.kind === "stroke-width") {
       expect(failure.vanishedFeatureCount).toBeGreaterThan(0);
@@ -713,7 +670,6 @@ describe("computeReliefComponents ring layout", () => {
     expect(result.reliefComponents).toHaveLength(
       iconCount + lineCount + decorationCount,
     );
-    expect(result.warnings).toEqual([]);
   });
 
   it("throws when a ring text line has no explicit radiusMm", async () => {
@@ -936,7 +892,6 @@ describe("computeReliefComponents, layout checks", () => {
     );
 
     expect(result.valid).toBe(false);
-    expect(result.blocksExport).toBe(false);
     expect(result.componentFailures.map((failure) => failure.kind)).toContain(
       "outside-footprint",
     );
@@ -968,11 +923,7 @@ describe("computeReliefComponents, arc text against a real crest", () => {
   // The real Brewers crest and the default settings, where these long names
   // used to run into the crest on one line.
   const crestSvg = readFileSync("public/icons/guilds/Brewers/logo.svg", "utf8");
-  const loadCrest: LoadIconSource = async (iconId) => ({
-    svgSource: crestSvg,
-    resolvedId: iconId,
-    substituted: false,
-  });
+  const loadCrest: LoadIconSource = async () => crestSvg;
   const defaultProfile = PRINT_PROFILES[DEFAULT_SHARED_CONFIG.printProfileId];
 
   it.each([

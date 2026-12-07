@@ -61,12 +61,7 @@ describe("buildCenterIconComponents", () => {
       [icon],
       discDiameterMm,
       PRINT_PROFILES.resin,
-      async (iconId) => ({
-        svgSource: squareSvg,
-        resolvedId: iconId,
-        substituted: false,
-      }),
-      [],
+      async () => squareSvg,
     );
 
     return component.contours;

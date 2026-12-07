@@ -2,6 +2,9 @@
 import { describeError } from "@/core/describeError";
 import { buildTokenParts } from "@/core/token/buildTokenParts";
 import type { TokenItem } from "@/core/token/catalog/token-items/tokenItem";
+import type { ExportFormat } from "@/core/token/export/exportFormat";
+import { buildExportNames } from "@/core/token/export/exportNames";
+import { buildStlArchive } from "@/core/token/export/stl/archive";
 import { buildThreeMfArchive } from "@/core/token/export/three-mf/archive";
 import {
   buildCombinedThreeMfModel,
@@ -44,7 +47,6 @@ export type PreviewItem = Pick<
   shape: ShapeSpec;
   baseContours: Vec2[][];
   reliefComponents: ReliefComponent[];
-  warnings: string[];
   valid: boolean;
   reason: string;
 };
@@ -57,6 +59,7 @@ export type PreviewResponse = {
 export type ExportRequest = {
   kind: "export";
   requestId: number;
+  format: ExportFormat;
   items: TokenItem[];
   colorGroups: ColorGroupSpec[];
   tiltForSupports: boolean;
@@ -64,13 +67,13 @@ export type ExportRequest = {
 export type ExportFailureItem = Pick<TokenItem, "id" | "label"> & {
   reason: string;
 };
-export type ExportSuccess = {
+type ExportSuccess = {
   kind: "export";
   requestId: number;
   status: "ok";
   archive: Uint8Array;
 };
-export type ExportFailure = {
+type ExportFailure = {
   kind: "export";
   requestId: number;
   status: "failed";
@@ -78,7 +81,7 @@ export type ExportFailure = {
 };
 export type ExportResponse = ExportSuccess | ExportFailure;
 
-export type WorkerErrorResponse = {
+type WorkerErrorResponse = {
   kind: "error";
   requestId: number;
   message: string;
@@ -153,7 +156,6 @@ export const handlePreview = async (
         shape: item.spec.shape,
         baseContours,
         reliefComponents: result.reliefComponents,
-        warnings: result.warnings,
         copies: item.copies,
         valid: result.valid,
         reason: describeTokenFailures(item.name, result.componentFailures),
@@ -170,22 +172,14 @@ export const handlePreview = async (
 
 type BuiltExportItem = { item: TokenItem; parts: TokenPart[] };
 
-// One token's printable parts. Whatever keeps it from printing is added to
-// failures.
+// One token's printable parts. Only an invalid mesh is added to failures: the
+// preview already warned about anything else.
 const buildExportItem = async (
   item: TokenItem,
   loadIconSource: LoadIconSource,
   failures: ExportFailureItem[],
 ): Promise<BuiltExportItem> => {
   const result = await computeItemRelief(item, loadIconSource);
-
-  if (result.blocksExport) {
-    failures.push({
-      id: item.id,
-      label: item.label,
-      reason: describeTokenFailures(item.name, result.componentFailures),
-    });
-  }
 
   const parts = await buildTokenParts(item.spec, result.reliefComponents);
 
@@ -220,9 +214,11 @@ const packThreeMfArchive = (
   }));
   const offsetsByItem = computePlateLayout(layoutItems, PLATE_SPACING_MM);
 
+  const names = buildExportNames(built.map(({ item }) => item));
+
   const combinedItems: CombinedThreeMfItem[] = built.map(
-    ({ item, parts }, index) => ({
-      name: item.label,
+    ({ parts }, index) => ({
+      name: names[index],
       parts,
       offsets: offsetsByItem[index],
     }),
@@ -234,6 +230,19 @@ const packThreeMfArchive = (
   );
 
   return buildThreeMfArchive(modelXml, prusaModelConfigXml);
+};
+
+const packStlArchive = (built: BuiltExportItem[]): Uint8Array => {
+  const names = buildExportNames(built.map(({ item }) => item));
+
+  return buildStlArchive(
+    built.map(({ item, parts }, index) => ({
+      name: names[index],
+      parts,
+      copies: item.copies,
+      relief: item.spec.style.relief,
+    })),
+  );
 };
 
 export const handleExport = async (
@@ -257,13 +266,17 @@ export const handleExport = async (
     };
   }
 
-  const plateItems = request.tiltForSupports ? built.map(tiltBuiltItem) : built;
+  const printItems = request.tiltForSupports ? built.map(tiltBuiltItem) : built;
+  const archive =
+    request.format === "stlZip"
+      ? packStlArchive(printItems)
+      : packThreeMfArchive(printItems, request.colorGroups);
 
   return {
     kind: "export",
     requestId: request.requestId,
     status: "ok",
-    archive: packThreeMfArchive(plateItems, request.colorGroups),
+    archive,
   };
 };
 

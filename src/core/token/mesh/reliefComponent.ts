@@ -15,6 +15,8 @@ export type ReliefComponent = {
   // An icon that reaches past its circle with overflow behavior "none". The
   // other behaviors fix the overflow and leave this unset.
   overflowsCircle?: boolean;
+  // A text line cut short with an ellipsis because it didn't fit.
+  truncated?: boolean;
   // An overflowing icon with behavior "grow": its footprint plus a margin, in
   // the same space as `contours`. The mesh and the preview add it to the stud
   // or disc body.

@@ -102,7 +102,6 @@ const tapperPreviewItem = (
   shape: { type: "disc" as const, diameterMm: 10 },
   baseContours: [],
   reliefComponents: [],
-  warnings: [],
   copies: 1,
   valid: failureReason === undefined,
   reason: failureReason ?? "",
@@ -329,7 +328,6 @@ describe("useTokenGenerator colors and preview", () => {
             shape: { type: "disc", diameterMm: 10 },
             baseContours: [],
             reliefComponents: [],
-            warnings: [],
             copies: 1,
             valid: true,
             reason: "",
@@ -398,7 +396,7 @@ describe("useTokenGenerator export", () => {
     selectOnlyTokens(result, ["Tapper-0"]);
 
     const exportPromise = act(async () => {
-      await result.current.exportThreeMf();
+      await result.current.exportTokens("threeMf");
     });
 
     const { worker, exportRequest } = await postedExportRequest();
@@ -417,10 +415,43 @@ describe("useTokenGenerator export", () => {
       "Brewers.3mf",
       "model/3mf",
     );
-    expect(result.current.isExporting).toBe(false);
+    expect(result.current.exportingFormat).toBeUndefined();
     expect(result.current.exportFailures).toEqual([]);
   });
 
+  it("downloads a .zip when asked for separate STLs", async () => {
+    const { result } = renderHook(() => useTokenGenerator());
+
+    await openGuild(result, "brewers");
+
+    selectOnlyTokens(result, ["Tapper-0"]);
+
+    const exportPromise = act(async () => {
+      await result.current.exportTokens("stlZip");
+    });
+
+    const { worker, exportRequest } = await postedExportRequest();
+
+    expect(exportRequest).toMatchObject({ format: "stlZip" });
+
+    worker.emit({
+      kind: "export",
+      requestId: exportRequest.requestId,
+      status: "ok",
+      archive: ARCHIVE_BYTES,
+    });
+
+    await exportPromise;
+
+    expect(downloadBlob).toHaveBeenCalledWith(
+      ARCHIVE_BYTES,
+      "Brewers.zip",
+      "application/zip",
+    );
+  });
+});
+
+describe("useTokenGenerator worker failure", () => {
   it("reports an export error instead of hanging when the worker itself fails", async () => {
     const { result } = renderHook(() => useTokenGenerator());
 
@@ -429,7 +460,7 @@ describe("useTokenGenerator export", () => {
     selectOnlyTokens(result, ["Tapper-0"]);
 
     const exportPromise = act(async () => {
-      await result.current.exportThreeMf();
+      await result.current.exportTokens("threeMf");
     });
 
     await vi.waitFor(() => {
@@ -447,7 +478,7 @@ describe("useTokenGenerator export", () => {
     expect(result.current.exportError).toBe(
       "Failed to fetch the worker script",
     );
-    expect(result.current.isExporting).toBe(false);
+    expect(result.current.exportingFormat).toBeUndefined();
     expect(downloadBlob).not.toHaveBeenCalled();
   });
 });
@@ -462,7 +493,7 @@ describe("useTokenGenerator export failures", () => {
 
     let isExportSettled = false;
 
-    void result.current.exportThreeMf().then(() => {
+    void result.current.exportTokens("threeMf").then(() => {
       isExportSettled = true;
     });
 
@@ -482,7 +513,7 @@ describe("useTokenGenerator export failures", () => {
     selectOnlyTokens(result, ["Tapper-0"]);
 
     const exportPromise = act(async () => {
-      await result.current.exportThreeMf();
+      await result.current.exportTokens("threeMf");
     });
 
     const { worker, exportRequest } = await postedExportRequest();
@@ -556,6 +587,7 @@ describe("useTokenGenerator settings import", () => {
       effectSizeMm: 3,
       showSecondLine: false,
       balanceTwoLineSizes: true,
+      wrapLongNames: true,
       iconOverflowBehavior: "trim",
       aoeTemplateVariant: "compactDisc",
       tiltForSupports: true,
@@ -608,8 +640,8 @@ describe("useTokenGenerator older settings files", () => {
       effectSizeMm: 3,
       showSecondLine: false,
       balanceTwoLineSizes: true,
-      // iconOverflowBehavior, aoeTemplateVariant and tiltForSupports
-      // intentionally absent, as in a file exported before they existed.
+      // wrapLongNames, iconOverflowBehavior, aoeTemplateVariant and
+      // tiltForSupports intentionally absent, as in a file exported before they existed.
     };
     const file = new File([JSON.stringify(importedConfig)], "settings.json", {
       type: "application/json",
@@ -622,6 +654,7 @@ describe("useTokenGenerator older settings files", () => {
     expect(result.current.sharedConfig).toEqual({
       ...DEFAULT_TOKEN_TUNING,
       ...importedConfig,
+      wrapLongNames: false,
       arcShape: {
         ...importedConfig.arcShape,
         studFilletEnabled: DEFAULT_ARC_SHAPE.studFilletEnabled,

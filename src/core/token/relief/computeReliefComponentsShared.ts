@@ -19,12 +19,8 @@ import type {
   Vec2,
 } from "../types";
 
-export type LoadIconSourceResult = {
-  svgSource: string;
-  resolvedId: string;
-  substituted: boolean;
-};
-export type LoadIconSource = (iconId: string) => Promise<LoadIconSourceResult>;
+// An icon's SVG markup.
+export type LoadIconSource = (iconId: string) => Promise<string>;
 
 // How far "grow" extends the body past the icon, in multiples of
 // minStrokeWidthMm. One multiple prints but reads as a hairline.
@@ -51,19 +47,9 @@ export const buildIconComponent = async (
   center: Vec2,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
   rotationDeg = 0,
 ): Promise<ReliefComponent> => {
-  const { svgSource, resolvedId, substituted } = await loadIconSource(
-    icon.iconId,
-  );
-
-  if (substituted) {
-    warnings.push(
-      `Icon "${icon.iconId}" not found, using fallback "${resolvedId}".`,
-    );
-  }
-
+  const svgSource = await loadIconSource(icon.iconId);
   const overflowBehavior = icon.overflowBehavior ?? "none";
 
   const pathDataList = extractPathData(svgSource);
@@ -76,6 +62,7 @@ export const buildIconComponent = async (
     constrainToCircle: overflowBehavior === "shrink",
     limitDiameterMm: icon.limitDiameterMm,
     offsetMm: icon.offsetMm,
+    rimReach: icon.rimReach,
   });
 
   // placeIcon flips Y, and a y-flip reverses contour winding (see
@@ -124,7 +111,6 @@ export const buildCenterIconComponents = (
   targetDiameterMm: number,
   printProfile: PrintProfile,
   loadIconSource: LoadIconSource,
-  warnings: string[],
 ): Promise<ReliefComponent[]> => {
   const centerIcons = icons.filter((icon) => icon.side === "center");
 
@@ -136,7 +122,6 @@ export const buildCenterIconComponents = (
         icon.offsetMm ?? DISC_CENTER,
         printProfile,
         loadIconSource,
-        warnings,
       ),
     ),
   );

@@ -43,6 +43,8 @@
   --size-visually-hidden: 1px;
   --size-guild-tile: 158px;
   --size-print-option-min: 160px;
+  --size-dialog-width: 480px;
+  --size-dialog-list-height: 50vh;
   --size-sidebar-min: 320px;
   --size-sidebar-max: 420px;
   /* The short orange bar the manual puts over every card title. */
@@ -61,6 +63,11 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* Keeps the scrollbar from shifting the page as it comes and goes. */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {

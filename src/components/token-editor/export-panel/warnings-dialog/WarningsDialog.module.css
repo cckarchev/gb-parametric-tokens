@@ -1,0 +1,35 @@
+.dialog {
+  width: min(var(--size-dialog-width), 100% - var(--space-xl));
+  padding: var(--space-lg);
+  border: var(--border-default);
+  border-radius: var(--radius-none);
+  background: var(--color-bg-surface);
+  color: var(--color-text-body);
+}
+
+.dialog::backdrop {
+  background: var(--color-surface-scrim);
+}
+
+.title {
+  composes: displayHeading from "../../../../styles/mixins.module.css";
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xl);
+}
+
+.note {
+  margin: var(--space-xs) 0 var(--space-md);
+}
+
+/* Scrolls on its own, so the buttons stay in view under a long list. */
+.list {
+  max-height: var(--size-dialog-list-height);
+  overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
