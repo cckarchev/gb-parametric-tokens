@@ -7,7 +7,8 @@ const TWO_LINE_GAP_MM = 0.5;
 // below it.
 const DESCENT_GAP_MM = 0.2;
 // Two lines too tall to keep this far from both edges shrink until they do.
-const MIN_EDGE_MARGIN_MM = 0.25;
+// Engraved, it is the wall left at the edge of the ribbon, which chips if thin.
+const MIN_EDGE_MARGIN_MM = 0.8;
 
 export type LineHeight = { capAscentMm: number; ink: InkExtent };
 

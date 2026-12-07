@@ -7,14 +7,23 @@ import {
 } from "../geometry/studPlacement";
 import { PRINT_PROFILES } from "../printProfiles";
 import { arcSpec } from "../testSpecs";
-import { estimateAscentMm } from "../text/glyphMetrics";
+import { estimateAscentMm, measureInkExtent } from "../text/glyphMetrics";
 import { loadTestFont } from "../text/testFont";
 import type { LineSpec } from "../types";
 import { layoutArcTextLines } from "./arcTextLayout";
 
-const { arcShape, fitPolicy } = DEFAULT_SHARED_CONFIG;
+const { arcShape: defaultArcShape, fitPolicy } = DEFAULT_SHARED_CONFIG;
+// Shorter than the default, for the room the crests take on a real token: there
+// are none here.
+const CRESTLESS_LENGTH_RATIO = 0.9;
+const arcShape = {
+  ...defaultArcShape,
+  ribbonLengthMm: defaultArcShape.ribbonLengthMm * CRESTLESS_LENGTH_RATIO,
+};
 const WRAP_SIZE_MM = 4;
 const NAME_SIZE_MM = 5;
+// What engraved text needs beside it for the ribbon's edge not to chip.
+const STURDY_WALL_MM = 0.7;
 
 const layoutLines = (lines: LineSpec[]) => {
   const placedLines = layoutArcTextLines(
@@ -91,11 +100,29 @@ describe("layoutArcTextLines name and effect", () => {
     ]);
 
   it("shrinks a pair too tall for the band, and only that one", () => {
+    const smallNameSizeMm = 4;
     const [tallName] = layoutPair("Help", "Free play");
-    const [plainName] = layoutPair("Help");
+    const [smallName] = layoutLines([
+      { text: "Help", sizeMm: smallNameSizeMm },
+      { text: "+1 TAC", sizeMm: 2.5 },
+    ]);
 
     expect(tallName.sizeMm).toBeLessThan(NAME_SIZE_MM);
-    expect(plainName.sizeMm).toBeCloseTo(NAME_SIZE_MM);
+    expect(smallName.sizeMm).toBeCloseTo(smallNameSizeMm);
+  });
+
+  it("leaves a sturdy wall between the tallest pair's ink and both edges", () => {
+    const [name, effect] = layoutPair("Help", "Free play");
+    const font = loadTestFont();
+    const nameInk = measureInkExtent(font, name.text, name.sizeMm);
+    const effectInk = measureInkExtent(font, effect.text, effect.sizeMm);
+    const outerWallMm =
+      computeOuterRadiusMm(arcShape) - name.radiusMm - nameInk.ascentMm;
+    const innerWallMm =
+      effect.radiusMm - effectInk.descentMm - computeInnerRadiusMm();
+
+    expect(outerWallMm).toBeGreaterThan(STURDY_WALL_MM);
+    expect(innerWallMm).toBeGreaterThan(STURDY_WALL_MM);
   });
 
   it("moves the lines apart only when a letter of the name hangs below it", () => {
