@@ -89,9 +89,7 @@ type WorkerErrorResponse = {
 
 export type WorkerRequest = PreviewRequest | ExportRequest;
 export type WorkerResponse =
-  | PreviewResponse
-  | ExportResponse
-  | WorkerErrorResponse;
+  PreviewResponse | ExportResponse | WorkerErrorResponse;
 
 let resourcesPromise: ReturnType<typeof loadResources> | undefined;
 

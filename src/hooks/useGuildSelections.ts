@@ -24,8 +24,7 @@ const NO_GUILD_SELECTED: TokenSelection = {
 };
 
 export type SelectionUpdate =
-  | TokenSelection
-  | ((current: TokenSelection) => TokenSelection);
+  TokenSelection | ((current: TokenSelection) => TokenSelection);
 
 // One selection per guild, so switching guilds keeps what was chosen. A guild
 // gets an entry only once something changes; until then it uses

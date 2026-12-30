@@ -11,8 +11,7 @@ type SingleLineFitInput = {
 };
 
 export type SingleLineFitResult =
-  | { fits: true; trackingMm: number; scaleFactor: number }
-  | { fits: false };
+  { fits: true; trackingMm: number; scaleFactor: number } | { fits: false };
 
 export const computeSingleLineFit = (
   input: SingleLineFitInput,
