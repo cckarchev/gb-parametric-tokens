@@ -56,7 +56,7 @@ export const buildArcTokenMesh = async (
   const growContours = collectGrowOutlineContours(input.reliefComponents);
   const outlineWithGrow =
     growContours.length > 0
-      ? outline2D.add(new CrossSection(growContours, "Positive"))
+      ? outline2D.add(new CrossSection(growContours))
       : outline2D;
 
   const base = outlineWithGrow.extrude(input.style.baseThicknessMm);

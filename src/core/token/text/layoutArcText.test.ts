@@ -207,7 +207,7 @@ describe("layoutArcText ascender direction", () => {
   // "o" is one outer contour plus one counter. A y-flip reverses both windings,
   // so if normalizeWinding did not re-run after the flip the outer contour
   // would come back clockwise and the counter counter-clockwise, and the
-  // "Positive" fill rule would drop the glyph or fill its hole.
+  // positive fill rule would drop the glyph or fill its hole.
 });
 
 describe("layoutArcText winding", () => {

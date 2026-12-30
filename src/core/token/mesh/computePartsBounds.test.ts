@@ -18,7 +18,7 @@ const buildSquarePart = async (min: Vec2, max: Vec2): Promise<TokenPart> => {
 
   return {
     colorGroupId: "base",
-    manifold: new wasm.CrossSection(contours, "Positive").extrude(1),
+    manifold: new wasm.CrossSection(contours).extrude(1),
   };
 };
 

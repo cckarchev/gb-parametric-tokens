@@ -42,7 +42,7 @@ const inlayReliefIntoBase = (
       continue;
     }
 
-    const footprint = new CrossSection(contours, "Positive");
+    const footprint = new CrossSection(contours);
     const cutTool = footprint
       .extrude(cutHeightMm)
       .translate(0, 0, inlayBottomZ);
@@ -75,7 +75,7 @@ export const applyReliefToBase = (
     );
     const engraveDepthMm = computePocketDepthMm(style);
     const cutHeight = engraveDepthMm + RELIEF_OVERLAP_MM;
-    const cutTool = new CrossSection(allContours, "Positive")
+    const cutTool = new CrossSection(allContours)
       .extrude(cutHeight)
       .translate(0, 0, style.baseThicknessMm - engraveDepthMm);
 
@@ -93,7 +93,7 @@ export const applyReliefToBase = (
   let baseManifold: Manifold = base;
 
   for (const [colorGroupId, contours] of grouped) {
-    const relief = new CrossSection(contours, "Positive")
+    const relief = new CrossSection(contours)
       .extrude(reliefHeightMm)
       .translate(0, 0, style.baseThicknessMm - RELIEF_OVERLAP_MM);
 

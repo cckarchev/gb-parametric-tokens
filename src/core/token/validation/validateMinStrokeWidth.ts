@@ -29,18 +29,13 @@ export const validateMinStrokeWidth = async (
       OFFSET_ARC_SEGMENTS,
     );
 
-  const relief = new CrossSection(reliefContours, "Positive");
+  const relief = new CrossSection(reliefContours);
 
   // Each connected feature is eroded on its own. Eroding the whole relief at
   // once can't tell: a thick icon always survives and hides a vanished glyph,
   // and erosion can split a glyph, so counting pieces before and after doesn't
   // work either.
-  //
-  // decompose() of an empty section returns one empty section, not an empty
-  // list.
-  const features = relief.isEmpty()
-    ? []
-    : relief.decompose().filter((one) => !one.isEmpty());
+  const features = relief.decompose();
   const vanishedFeatureCount = features.filter((feature) =>
     erode(feature).isEmpty(),
   ).length;

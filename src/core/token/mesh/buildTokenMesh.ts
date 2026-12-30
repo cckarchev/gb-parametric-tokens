@@ -34,9 +34,7 @@ export const buildTokenMesh = async (
   const growContours = collectGrowOutlineContours(input.reliefComponents);
   const base =
     growContours.length > 0
-      ? disc.add(
-          new CrossSection(growContours, "Positive").extrude(baseThicknessMm),
-        )
+      ? disc.add(new CrossSection(growContours).extrude(baseThicknessMm))
       : disc;
 
   return applyReliefToBase(

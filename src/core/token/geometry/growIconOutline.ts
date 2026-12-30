@@ -11,7 +11,7 @@ export const growIconOutline = async (
   const wasm = await getManifoldModule();
   const { CrossSection } = wasm;
 
-  const icon = new CrossSection(contours, "Positive");
+  const icon = new CrossSection(contours);
   const grown = icon.offset(
     marginMm,
     "Round",

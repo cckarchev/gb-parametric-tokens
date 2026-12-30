@@ -48,7 +48,7 @@ export const buildArcRibbonOutline2D = (
     ]);
   }
 
-  const wedge = new CrossSectionCtor([wedgePoints], "Positive");
+  const wedge = new CrossSectionCtor([wedgePoints]);
 
   return ring.intersect(wedge);
 };

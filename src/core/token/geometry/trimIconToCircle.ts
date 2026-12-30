@@ -11,7 +11,7 @@ export const trimIconToCircle = async (
   const wasm = await getManifoldModule();
   const { CrossSection } = wasm;
 
-  const icon = new CrossSection(contours, "Positive");
+  const icon = new CrossSection(contours);
   const circle = CrossSection.circle(radiusMm, STUD_CIRCLE_SEGMENTS);
   const trimmed = icon.intersect(circle);
 

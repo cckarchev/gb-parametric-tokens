@@ -29,7 +29,7 @@ export const computeBaseOutlineContours = async (
   const { CrossSection } = wasm;
   const grow =
     growOutlineContours.length > 0
-      ? new CrossSection(growOutlineContours, "Positive")
+      ? new CrossSection(growOutlineContours)
       : undefined;
 
   if (shape.type === "disc") {
@@ -64,7 +64,7 @@ export const computeBaseOutlineContours = async (
     ]);
   }
 
-  const wedge = new CrossSection([wedgePoints], "Positive");
+  const wedge = new CrossSection([wedgePoints]);
   const sector = ring.intersect(wedge);
 
   const studPlacements = computeStudPlacements(shape, centerAngleDeg);

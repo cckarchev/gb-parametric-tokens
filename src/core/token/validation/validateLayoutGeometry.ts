@@ -40,16 +40,6 @@ const hasSourceKind = (
   kind: ReliefComponentSource["kind"],
 ): boolean => entry.component.source.kind === kind;
 
-// CrossSection#decompose() returns one empty section for an empty input rather
-// than an empty list, hence the isEmpty guard.
-const countPieces = (section: CrossSection): number => {
-  if (section.isEmpty()) {
-    return 0;
-  }
-
-  return section.decompose().filter((piece) => !piece.isEmpty()).length;
-};
-
 const findPastEdgeFailures = (
   sections: ComponentSection[],
   footprint: CrossSection,
@@ -107,13 +97,8 @@ export const validateLayoutGeometry = async (
   footprintContours: Vec2[][],
 ): Promise<LayoutGeometryFailure[]> => {
   const { CrossSection } = await getManifoldModule();
-  // The CrossSection constructor rejects an empty contour list, so an empty
-  // footprint is built as the (empty) union of nothing.
-  const footprint =
-    footprintContours.length === 0
-      ? CrossSection.union([])
-      : new CrossSection(footprintContours, "Positive");
-  const pieceCount = countPieces(footprint);
+  const footprint = new CrossSection(footprintContours);
+  const pieceCount = footprint.decompose().length;
 
   const footprintFailures: LayoutGeometryFailure[] =
     pieceCount === WHOLE_FOOTPRINT_PIECE_COUNT
@@ -122,7 +107,7 @@ export const validateLayoutGeometry = async (
 
   const sections = components.map((component) => ({
     component,
-    section: new CrossSection(component.contours, "Positive"),
+    section: new CrossSection(component.contours),
   }));
 
   return [

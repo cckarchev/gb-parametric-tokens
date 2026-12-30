@@ -39,7 +39,7 @@ const buildWedge = (
     points.push([Math.cos(angleRad) * radiusMm, Math.sin(angleRad) * radiusMm]);
   }
 
-  return new CrossSection([points], "Positive");
+  return new CrossSection([points]);
 };
 
 // A straight bar from the center out along angleDeg, centered on that

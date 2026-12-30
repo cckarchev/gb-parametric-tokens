@@ -18,7 +18,7 @@ const buildBoxPart = async (colorGroupId: string): Promise<TokenPart> => {
       [0, 2],
     ],
   ];
-  const manifold = new wasm.CrossSection(contours, "Positive").extrude(1);
+  const manifold = new wasm.CrossSection(contours).extrude(1);
 
   return { colorGroupId, manifold };
 };
